@@ -247,7 +247,7 @@ public class VoucherListeningTests
         Field<Button>("practiceButton").onClick.Invoke();
         Assert.That(Field<Button>("practiceConfirm").interactable, Is.False);
         Field<Button[]>("practiceChoices")[1].onClick.Invoke();
-        Assert.That(Field<TMP_Text>("practiceStatus").text, Does.Contain("Unopened stalls: 4"));
+        Assert.That(Field<TMP_Text>("practiceStatus").text, Does.Contain("4 stalls unopened"));
         Assert.That(Field<TMP_Text>("practiceDescription").text, Does.Contain("90-second"));
         Field<Button>("practiceClose").onClick.Invoke();
         Assert.That(initial.default_difficulty, Is.EqualTo("hard"));
@@ -303,7 +303,7 @@ public class VoucherListeningTests
         Field<Button>("practiceButton").onClick.Invoke();
         Field<Button[]>("practiceChoices")[2].onClick.Invoke();
         Assert.That(Field<TMP_Text>("practiceStatus").text, Does.Contain("4 stalls"));
-        Assert.That(Field<TMP_Text>("practiceConfirmLabel").text, Is.EqualTo("Use Hard for unfinished stalls"));
+        Assert.That(Field<TMP_Text>("practiceConfirmLabel").text, Is.EqualTo("Use Hard for remaining stalls"));
         Field<Button>("practiceClose").onClick.Invoke();
         foreach (var stall in stalls)
             if (stall.vendor_id != ids[1]) stall.locked_difficulty = "hard";
@@ -316,6 +316,98 @@ public class VoucherListeningTests
             Field<Button>("reviewHintsButton").onClick.Invoke();
             Assert.That(Field<TMP_Text>("hintText").text, Is.EqualTo(expected));
         }
+    }
+
+    [UnityTest]
+    public IEnumerator PracticeNudgesPreviewWithoutChangingDifficulty()
+    {
+        yield return new EnterPlayMode();
+        EditorSceneManager.LoadSceneInPlayMode("Assets/Scenes/HokkienVoucherAdventure.unity",
+            new LoadSceneParameters(LoadSceneMode.Single));
+        yield return null;
+        game = Object.FindFirstObjectByType<VoucherAdventureController>();
+        void StartVisit(string difficulty, bool supported = true)
+        {
+            Call("ConfigureVoucherSession", new VoucherSessionData { difficulty = difficulty,
+                practice = new VoucherPracticeState { supports_unfinished = supported, default_difficulty = difficulty,
+                    speed_bonus_eligible = difficulty == "hard", stalls = new VoucherStallDifficulty[0] } });
+            Call("InitializeGameState");
+            Set("usingVoucherBackendSession", false);
+        }
+        void EnterQuestions(int vendor)
+        {
+            Set("activeVendorIndex", vendor);
+            Set("vendorFlowActive", true);
+            Call("ShowPurchasePanel");
+        }
+        var gentle = Field<Button>("gentleNudge");
+        var stretch = Field<Button>("stretchNudge");
+        var hint = Field<Button>("hintButton");
+
+        StartVisit("hard");
+        EnterQuestions(0);
+        SubmitPrice("1");
+        SubmitPrice("1");
+        Assert.That(Field<TMP_Text>("priceFeedback").text, Does.Contain("hint is available"));
+        Assert.That(gentle.gameObject.activeInHierarchy, Is.False);
+        hint.onClick.Invoke();
+        SubmitPrice("1");
+        Assert.That(gentle.gameObject.activeInHierarchy, Is.True);
+        Assert.That(gentle.GetComponentInChildren<TMP_Text>(true).text, Is.EqualTo("Extra hint options"));
+        gentle.onClick.Invoke();
+        Assert.That(Field<TMP_Text>("practiceTitle").text, Is.EqualTo("Extra hints"));
+        Assert.That(Field<TMP_Text>("practiceCloseLabel").text, Is.EqualTo("Keep going"));
+        Assert.That(Field<TMP_Text>("practiceConfirmLabel").text, Does.Contain("Use Medium"));
+        Assert.That(Field<TMP_Text>("practiceDescription").text, Does.Contain("speed bonus"));
+        Assert.That(Field<VoucherPracticeState>("practice").default_difficulty, Is.EqualTo("hard"));
+        Field<Button>("practiceClose").onClick.Invoke();
+        Assert.That(Field<GameObject>("priceCheckPanel").activeInHierarchy, Is.True);
+        Assert.That(Field<int[]>("offerQuestionAttempts")[0], Is.EqualTo(3));
+        Assert.That(gentle.gameObject.activeInHierarchy, Is.True);
+        Call("CloseDialogue");
+        Assert.That(gentle.gameObject.activeSelf, Is.False);
+
+        StartVisit("easy");
+        EnterQuestions(0);
+        for (int i = 0; i < 4; i++) SubmitPrice("1");
+        Assert.That(gentle.gameObject.activeInHierarchy, Is.False);
+
+        foreach (bool useHint in new[] { true, false })
+        {
+            StartVisit("easy");
+            EnterQuestions(0);
+            if (useHint) Field<Button>("hintButton").onClick.Invoke();
+            SubmitPrice("4");
+            SubmitPrice("12");
+            Assert.That(stretch.gameObject.activeInHierarchy, Is.False);
+            Call("CloseDialogue");
+            EnterQuestions(1);
+            SubmitPrice("2");
+            SubmitPrice("8");
+            Assert.That(stretch.gameObject.activeInHierarchy, Is.EqualTo(!useHint));
+        }
+        Assert.That(stretch.GetComponentInChildren<TMP_Text>(true).text, Is.EqualTo("Try Medium next?"));
+        stretch.onClick.Invoke();
+        Assert.That(Field<TMP_Text>("practiceTitle").text, Is.EqualTo("A bigger challenge"));
+        Assert.That(Field<TMP_Text>("practiceCloseLabel").text, Is.EqualTo("Not now"));
+        Assert.That(Field<TMP_Text>("practiceConfirmLabel").text, Does.Contain("Use Medium"));
+        Field<Button>("practiceClose").onClick.Invoke();
+        Assert.That(Field<GameObject>("basketPanel").activeInHierarchy, Is.True);
+        Assert.That(Field<VoucherPracticeState>("practice").default_difficulty, Is.EqualTo("easy"));
+        StartVisit("easy");
+        EnterQuestions(0);
+        SubmitPrice("4");
+        SubmitPrice("12");
+        Call("CloseDialogue");
+        for (int i = 2; i < 5; i++) Field<bool[]>("solvedOffers")[i] = true;
+        EnterQuestions(1);
+        SubmitPrice("2");
+        SubmitPrice("8");
+        Assert.That(stretch.gameObject.activeInHierarchy, Is.False);
+        StartVisit("hard", false);
+        EnterQuestions(0);
+        for (int i = 0; i < 3; i++) SubmitPrice("1");
+        Assert.That(gentle.gameObject.activeInHierarchy, Is.False);
     }
 
     [UnityTearDown]

@@ -493,7 +493,7 @@ public sealed partial class VoucherAdventureController : MonoBehaviour
             return;
         }
 
-        if (priceCheckPanel != null && priceCheckPanel.activeSelf)
+        if (priceCheckPanel != null && priceCheckPanel.activeInHierarchy)
         {
             if (priceInputFocused
                 && Input.GetMouseButtonDown(0)
@@ -511,7 +511,8 @@ public sealed partial class VoucherAdventureController : MonoBehaviour
             return;
         }
 
-        if (!gameActive || selectedDifficulty != Difficulty.Hard || resultRoot.activeSelf || !speedBonusAvailable)
+        if (!gameActive || selectedDifficulty != Difficulty.Hard || resultRoot.activeSelf || !speedBonusAvailable
+            || PracticePanelOpen)
         {
             return;
         }
@@ -561,6 +562,7 @@ public sealed partial class VoucherAdventureController : MonoBehaviour
         activeVendorId = string.IsNullOrWhiteSpace(vendorId) ? VoucherVendorIds[index] : vendorId;
         activeVendorName = offers[index].Name;
         activeVendorPortrait = portrait;
+        ResetPracticeNudgeVisit();
         conversationLineIndex = 0;
         vendorConversationToken++;
         vendorFlowActive = true;
@@ -960,6 +962,7 @@ public sealed partial class VoucherAdventureController : MonoBehaviour
             out RectTransform closeBasketRect, out _);
         SetCenteredRect(closeBasketRect, new Vector2(0f, -265f), new Vector2(300f, 58f));
 
+        BuildPracticeNudges();
         priceCheckPanel.SetActive(false);
         basketPanel.SetActive(false);
     }
@@ -1282,6 +1285,7 @@ public sealed partial class VoucherAdventureController : MonoBehaviour
 
     private void InitializeGameState()
     {
+        ResetPracticeNudges();
         SetBasketExpanded(false);
         spent = 0;
         timeRemaining = selectedDifficulty == Difficulty.Hard && sessionInitialRemainingMs > 0
@@ -1865,8 +1869,12 @@ public sealed partial class VoucherAdventureController : MonoBehaviour
         }
 
         voucherLanguageMode = NextVoucherLanguage();
-        if (voucherLanguageMode == VoucherLanguageMode.Poj && supportsHintEvents)
-            SendVoucherEvent("POJ_VIEWED", activeVendorIndex, backendDialogueNode.dialogue_node);
+        if (voucherLanguageMode == VoucherLanguageMode.Poj)
+        {
+            pojViewedThisVisit = true;
+            if (supportsHintEvents)
+                SendVoucherEvent("POJ_VIEWED", activeVendorIndex, backendDialogueNode.dialogue_node);
+        }
         ApplyVoucherDialogueLanguage();
     }
 
@@ -2288,9 +2296,9 @@ public sealed partial class VoucherAdventureController : MonoBehaviour
         priceCheckPanel.SetActive(true);
         purchaseModalRoot.SetActive(true);
         int completedQuestions = offerQuestionSteps[activeVendorIndex];
-        priceFeedback.text = completedQuestions > 0
+        priceFeedback.text = TakePracticeNotice() ?? (completedQuestions > 0
             ? $"{completedQuestions} of {GetQuestionCount(activeVendorIndex)} checks complete. Continue with the next question."
-            : "Show that you understand the offer, then calculate its price.";
+            : "Show that you understand the offer, then calculate its price.");
         priceFeedback.color = SuccessColor;
         RefreshPriceCheckPanel();
     }
@@ -2304,12 +2312,13 @@ public sealed partial class VoucherAdventureController : MonoBehaviour
 
         SetPriceInputFocused(false);
         StopVoucherDialogueAudio();
+        HideGentleNudge();
         priceCheckPanel.SetActive(false);
         basketPanel.SetActive(true);
         purchaseModalRoot.SetActive(true);
-        purchaseFeedback.text = quantities[activeVendorIndex] > 0
+        purchaseFeedback.text = TakePracticeNotice() ?? (quantities[activeVendorIndex] > 0
             ? "This vendor's offer is in your basket. Remove it if you want to change your choice."
-            : "You may add this vendor's offer once, or return to the market.";
+            : "You may add this vendor's offer once, or return to the market.");
         purchaseFeedback.color = SuccessColor;
         RefreshPurchasePanel();
     }
@@ -2358,6 +2367,7 @@ public sealed partial class VoucherAdventureController : MonoBehaviour
         MarkQuestionCompleted(
             activeVendorIndex, question.Skill, offerQuestionAttempts[activeVendorIndex] == 1);
         bool hasAnotherQuestion = questionIndex + 1 < questions.Length;
+        TrackPracticeAnswer(true, !hasAnotherQuestion);
         if (hasAnotherQuestion)
         {
             offerQuestionSteps[activeVendorIndex]++;
@@ -2425,6 +2435,7 @@ public sealed partial class VoucherAdventureController : MonoBehaviour
                 QuestionSkill skill = ParseQuestionSkill(question.skill);
                 MarkQuestionCompleted(vendorIndex, skill, attemptNumber == 1);
                 bool hasAnotherQuestion = questionIndex + 1 < offer.questions.Length;
+                TrackPracticeAnswer(true, !hasAnotherQuestion);
                 if (hasAnotherQuestion)
                 {
                     offerQuestionSteps[vendorIndex]++;
@@ -2632,8 +2643,13 @@ public sealed partial class VoucherAdventureController : MonoBehaviour
     {
         voucherLanguageMode = voucherLanguageMode == VoucherLanguageMode.Poj
             ? VoucherLanguageMode.Audio : VoucherLanguageMode.Poj;
-        if (voucherLanguageMode == VoucherLanguageMode.Poj && supportsHintEvents)
-            SendVoucherEvent("POJ_VIEWED", activeVendorIndex);
+        if (voucherLanguageMode == VoucherLanguageMode.Poj)
+        {
+            // Reading the translation counts as support, so it resets the clean-answer streak later.
+            pojViewedThisVisit = true;
+            if (supportsHintEvents)
+                SendVoucherEvent("POJ_VIEWED", activeVendorIndex);
+        }
         RefreshOfferTranscript();
     }
 
@@ -2683,8 +2699,12 @@ public sealed partial class VoucherAdventureController : MonoBehaviour
 
     private void ShowWrongAnswerFeedback(string misconception)
     {
+        TrackPracticeAnswer(false, false);
         questionHints[activeVendorIndex].Misconception = misconception;
-        priceFeedback.text = "Not quite. Try again.";
+        UpdateHintCallout();
+        priceFeedback.text = HintCalloutEligible
+            ? "Not quite. Try again. A hint is available."
+            : "Not quite. Try again.";
         priceFeedback.color = ErrorColor;
     }
 
@@ -2702,6 +2722,7 @@ public sealed partial class VoucherAdventureController : MonoBehaviour
         hintButtonLabel.SetText($"Hint  {Mathf.Min(state.Level, limit)}/{limit}");
         hintButton.interactable = !voucherAttemptInProgress && !state.Saving && state.Level < limit;
         checkPriceButton.interactable = !voucherAttemptInProgress && !state.Saving;
+        UpdateHintCallout();
     }
 
     private void ReviewPreviousHint()
@@ -2905,6 +2926,7 @@ public sealed partial class VoucherAdventureController : MonoBehaviour
             return;
         }
 
+        HidePracticeNudges();
         vendorFlowActive = false;
         vendorConversationToken++;
         usingBackendDialogue = false;

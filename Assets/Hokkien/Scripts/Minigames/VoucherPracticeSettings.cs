@@ -5,6 +5,20 @@ using UnityEngine.UI;
 
 public sealed partial class VoucherAdventureController
 {
+    // A stall only holds two or three questions, so these thresholds are deliberately low.
+    // Spending more attempts than this leaves nothing worth changing.
+    private const int HintCalloutAttempts = 2;
+    private const int GentleNudgeAttempts = 3;
+    private const int StretchNudgeCleanAnswers = 4;
+    private const int StretchNudgeShowsPerSession = 2;
+
+    private enum NudgeSource
+    {
+        None,
+        Gentle,
+        Stretch
+    }
+
     private VoucherPracticeState practice;
     private bool practiceBusy;
     private bool practiceNeedsSync;
@@ -13,10 +27,194 @@ public sealed partial class VoucherAdventureController
     private Button practiceButton;
     private Button practiceConfirm;
     private Button practiceClose;
+    private TMP_Text practiceTitle;
+    private TMP_Text practiceCloseLabel;
     private TMP_Text practiceStatus;
     private TMP_Text practiceDescription;
     private TMP_Text practiceConfirmLabel;
     private readonly Button[] practiceChoices = new Button[3];
+
+    private Button gentleNudge;
+    private Button stretchNudge;
+    private TMP_Text stretchNudgeLabel;
+    private Difficulty? suggestedDifficulty;
+    private Difficulty? streakDifficulty;
+    private NudgeSource panelSource;
+    private string practiceNotice;
+    private int cleanAnswers;
+    private int stretchNudgeShows;
+    private bool gentleNudgeShown;
+    private bool stretchNudgeShownThisVisit;
+    private bool stretchNudgeAccepted;
+    private bool stretchNudgeDeclined;
+    private bool pojViewedThisVisit;
+
+    private void BuildPracticeNudges()
+    {
+        // The two nudges share one row with the feedback text they sit next to, so the
+        // feedback keeps a wider right margin only while a nudge is on screen.
+        gentleNudge = CreateButton(
+            "GentleNudge", priceCheckPanel.transform, "Extra hint options", 18f, PreviewPracticeNudge,
+            out RectTransform gentleRect, out _);
+        SetCenteredRect(gentleRect, new Vector2(245f, -114f), new Vector2(290f, 44f));
+
+        stretchNudge = CreateButton(
+            "StretchNudge", basketPanel.transform, string.Empty, 18f, PreviewPracticeNudge,
+            out RectTransform stretchRect, out stretchNudgeLabel);
+        SetCenteredRect(stretchRect, new Vector2(245f, -90f), new Vector2(290f, 48f));
+
+        HidePracticeNudges();
+    }
+
+    private void ResetPracticeNudges()
+    {
+        stretchNudgeShows = 0;
+        stretchNudgeAccepted = false;
+        stretchNudgeDeclined = false;
+        practiceNotice = null;
+        panelSource = NudgeSource.None;
+        ResetPracticeNudgeVisit();
+    }
+
+    private void ResetPracticeNudgeVisit()
+    {
+        cleanAnswers = 0;
+        streakDifficulty = null;
+        suggestedDifficulty = null;
+        gentleNudgeShown = false;
+        stretchNudgeShownThisVisit = false;
+        pojViewedThisVisit = false;
+        HidePracticeNudges();
+    }
+
+    private void HidePracticeNudges()
+    {
+        HideGentleNudge();
+        HideStretchNudge();
+    }
+
+    // The confirmation is shown once, on the next panel the player sees.
+    private string TakePracticeNotice()
+    {
+        string notice = practiceNotice;
+        practiceNotice = null;
+        return notice;
+    }
+
+    private void HideGentleNudge()
+    {
+        if (gentleNudge != null) gentleNudge.gameObject.SetActive(false);
+        SetFeedbackRightMargin(priceFeedback, 75f);
+    }
+
+    private void HideStretchNudge()
+    {
+        if (stretchNudge != null) stretchNudge.gameObject.SetActive(false);
+        SetFeedbackRightMargin(purchaseFeedback, 75f);
+    }
+
+    private static void SetFeedbackRightMargin(TMP_Text feedback, float margin)
+    {
+        if (feedback == null) return;
+        RectTransform rect = feedback.rectTransform;
+        rect.offsetMax = new Vector2(-margin, rect.offsetMax.y);
+    }
+
+    // A hint the player has not opened yet is a cheaper remedy than changing difficulty,
+    // so the callout is only ever shown while this question still has one left.
+    private bool HintCalloutEligible =>
+        activeVendorIndex >= 0
+        && solvedOffers != null && !solvedOffers[activeVendorIndex]
+        && questionHints != null && questionHints[activeVendorIndex] != null
+        && offerQuestionAttempts != null
+        && offerQuestionAttempts[activeVendorIndex] >= HintCalloutAttempts
+        && questionHints[activeVendorIndex].Level
+            < VoucherHints.Limit(StallDifficulty(activeVendorIndex));
+
+    private void UpdateHintCallout()
+    {
+        bool show = HintCalloutEligible;
+        if (hintButtonLabel != null) hintButtonLabel.color = show ? SuccessColor : TextColor;
+        Outline outline = hintButton != null ? hintButton.GetComponent<Outline>() : null;
+        if (outline != null) outline.effectDistance = show ? new Vector2(4f, -4f) : new Vector2(2f, -2f);
+    }
+
+    // Only real submissions reach this. Restored progress also calls MarkQuestionCompleted.
+    private void TrackPracticeAnswer(bool correct, bool finishesStall)
+    {
+        if (practice?.supports_unfinished != true || practiceNeedsSync) return;
+
+        Difficulty stallDifficulty = StallDifficulty(activeVendorIndex);
+        int attempts = offerQuestionAttempts[activeVendorIndex];
+        if (streakDifficulty != stallDifficulty) cleanAnswers = 0;
+        streakDifficulty = stallDifficulty;
+
+        if (!correct)
+        {
+            cleanAnswers = 0;
+            OfferGentleNudge(stallDifficulty, attempts);
+            return;
+        }
+
+        cleanAnswers = attempts == 1 && questionHints[activeVendorIndex].Level == 0
+            ? cleanAnswers + 1 : 0;
+        if (!finishesStall) return;
+
+        HideGentleNudge();
+        OfferStretchNudge(stallDifficulty);
+    }
+
+    private void OfferGentleNudge(Difficulty stallDifficulty, int attempts)
+    {
+        if (gentleNudgeShown || attempts < GentleNudgeAttempts || stallDifficulty == Difficulty.Easy) return;
+        if (questionHints[activeVendorIndex].Level < VoucherHints.Limit(stallDifficulty)) return;
+
+        gentleNudgeShown = true;
+        suggestedDifficulty = stallDifficulty == Difficulty.Hard ? Difficulty.Medium : Difficulty.Easy;
+        SetFeedbackRightMargin(priceFeedback, 390f);
+        gentleNudge.gameObject.SetActive(true);
+    }
+
+    private void OfferStretchNudge(Difficulty stallDifficulty)
+    {
+        if (stallDifficulty == Difficulty.Hard || stretchNudgeAccepted || stretchNudgeDeclined) return;
+        if (stretchNudgeShownThisVisit || stretchNudgeShows >= StretchNudgeShowsPerSession) return;
+        if (cleanAnswers < StretchNudgeCleanAnswers || pojViewedThisVisit) return;
+
+        Difficulty target = stallDifficulty == Difficulty.Easy ? Difficulty.Medium : Difficulty.Hard;
+        if (!HasAdjustableStall(target)) return;
+
+        suggestedDifficulty = target;
+        stretchNudgeShownThisVisit = true;
+        stretchNudgeShows++;
+        stretchNudgeLabel.SetText(target == Difficulty.Hard ? "Try Hard next?" : "Try Medium next?");
+        SetFeedbackRightMargin(purchaseFeedback, 390f);
+        stretchNudge.gameObject.SetActive(true);
+    }
+
+    // The stall that just finished cannot use a new setting, so it is not counted.
+    private bool HasAdjustableStall(Difficulty target)
+    {
+        for (int i = 0; i < offers.Length; i++)
+        {
+            if (i == activeVendorIndex || solvedOffers[i] || StallDifficulty(i) == target) continue;
+            return true;
+        }
+
+        return false;
+    }
+
+    private void PreviewPracticeNudge()
+    {
+        if (!suggestedDifficulty.HasValue || !vendorFlowActive || practiceRoot.activeSelf
+            || !purchaseModalRoot.activeInHierarchy || PracticeRequestPending) return;
+
+        NudgeSource source = gentleNudge.gameObject.activeSelf ? NudgeSource.Gentle : NudgeSource.Stretch;
+        Difficulty target = suggestedDifficulty.Value;
+        SetPriceInputFocused(false);
+        purchaseModalRoot.SetActive(false);
+        ShowPracticeSettings(target, source);
+    }
 
     private static bool ValidPractice(VoucherPracticeState state) =>
         !string.IsNullOrEmpty(state?.default_difficulty) && state.stalls != null;
@@ -56,15 +254,24 @@ public sealed partial class VoucherAdventureController
         || voucherCompletionInProgress || abandonRequestInProgress
         || (questionHints != null && Array.Exists(questionHints, hint => hint != null && hint.Saving));
 
+    private bool PracticePanelOpen => practiceRoot != null && practiceRoot.activeSelf;
+
     private bool ApplyPractice(VoucherPracticeState state)
     {
         if (!ValidPractice(state) || state.revision < practice.revision) return false;
+        if (state.default_difficulty != practice.default_difficulty)
+        {
+            cleanAnswers = 0;
+            HidePracticeNudges();
+        }
+
         practice = state;
         if (state.supports_unfinished)
         {
             foreach (var stall in state.stalls)
                 ApplyStallProgress(stall);
         }
+
         practiceNeedsSync = false;
         if (!SpeedEligible) speedBonusAvailable = false;
         UpdateHud();
@@ -139,7 +346,7 @@ public sealed partial class VoucherAdventureController
             return label;
         }
 
-        MakeText("Title", "Practice Settings", 195, 60, 40, FontStyles.Bold);
+        practiceTitle = MakeText("Title", "Practice Settings", 195, 60, 40, FontStyles.Bold);
         practiceStatus = MakeText("Status", "", 128, 62, 23, FontStyles.Normal);
         for (int i = 0; i < practiceChoices.Length; i++)
         {
@@ -149,7 +356,7 @@ public sealed partial class VoucherAdventureController
             SetCenteredRect(rect, new Vector2((i - 1) * 238, 47), new Vector2(205, 58));
         }
         practiceDescription = MakeText("Description", "", -63, 137, 23, FontStyles.Normal);
-        practiceClose = CreateButton("Close", card, "Back", 22, ClosePracticeSettings, out var back, out _);
+        practiceClose = CreateButton("Close", card, "Back", 22, ClosePracticeSettings, out var back, out practiceCloseLabel);
         SetCenteredRect(back, new Vector2(-230, -183), new Vector2(165, 58));
         practiceConfirm = CreateButton("Confirm", card, "", 22, ConfirmPracticeSettings, out var confirm, out practiceConfirmLabel);
         SetCenteredRect(confirm, new Vector2(125, -183), new Vector2(415, 58));
@@ -162,8 +369,23 @@ public sealed partial class VoucherAdventureController
             || !HokkienInteractionState.TryEnter(HokkienInteractionMode.Menu, this)) return;
         SetBasketExpanded(false);
         SetPlayerPaused(true);
+        ShowPracticeSettings(DefaultPracticeDifficulty);
+    }
+
+    private void ShowPracticeSettings(Difficulty selection, NudgeSource source = NudgeSource.None)
+    {
+        panelSource = source;
+        practiceTitle.SetText(source switch
+        {
+            NudgeSource.Gentle => "Extra hints",
+            NudgeSource.Stretch => "A bigger challenge",
+            _ => "Practice Settings"
+        });
+        practiceCloseLabel.SetText(source == NudgeSource.Stretch
+            ? "Not now"
+            : source == NudgeSource.Gentle ? "Keep going" : "Back");
         practiceRoot.SetActive(true);
-        practiceSelection = DefaultPracticeDifficulty;
+        practiceSelection = selection;
         RefreshPracticeSettings();
         if (practiceNeedsSync) SyncPracticeSettings();
     }
@@ -172,9 +394,30 @@ public sealed partial class VoucherAdventureController
     {
         if (practiceBusy || !practiceRoot.activeSelf) return;
         practiceRoot.SetActive(false);
+        if (panelSource == NudgeSource.Stretch)
+        {
+            stretchNudgeDeclined = true;
+            HideStretchNudge();
+        }
+        panelSource = NudgeSource.None;
+        if (vendorFlowActive)
+        {
+            if (practiceNeedsSync) CloseDialogue();
+            else ShowPurchasePanel();
+            return;
+        }
         ReleaseInteraction();
         SetPlayerPaused(false);
     }
+
+    private static int QuestionsPerStall(Difficulty difficulty) => difficulty == Difficulty.Hard ? 3 : 2;
+
+    private static string PracticeNoticeFor(Difficulty difficulty) => difficulty switch
+    {
+        Difficulty.Easy => "Extra hints on. Up to 3 hints per question.",
+        Difficulty.Medium => "Medium on. Up to 2 hints per question.",
+        _ => "Hard on. 1 hint per question, plus a challenge question."
+    };
 
     private void RefreshPracticeSettings(string notice = null)
     {
@@ -182,10 +425,11 @@ public sealed partial class VoucherAdventureController
         int eligible = unfinished ? Array.FindAll(solvedOffers, solved => !solved).Length : CountStalls(null);
         int affected = unfinished ? AffectedStalls(practiceSelection)
             : practiceSelection == DefaultPracticeDifficulty ? 0 : eligible;
-        practiceStatus.text = unfinished
-            ? $"Current setting: {DefaultPracticeDifficulty}   |   Unfinished stalls: {eligible}"
-                + (affected > 0 ? $"\nThis change applies to {affected} {(affected == 1 ? "stall" : "stalls")}." : "")
-            : $"Current setting: {DefaultPracticeDifficulty}   |   Unopened stalls: {eligible}";
+        string stalls = unfinished ? $"{eligible} stalls left" : $"{eligible} stalls unopened";
+        practiceStatus.text = $"Now: {DefaultPracticeDifficulty}   ·   {stalls}"
+            + $"\nQuestions {QuestionsPerStall(DefaultPracticeDifficulty)} → {QuestionsPerStall(practiceSelection)}"
+            + $"   ·   Hints {VoucherHints.Limit(DefaultPracticeDifficulty)} → {VoucherHints.Limit(practiceSelection)}";
+
         string description = practiceSelection switch
         {
             Difficulty.Easy => "Two questions per stall. Up to three hints per question.",
@@ -199,12 +443,14 @@ public sealed partial class VoucherAdventureController
             description += "\nThe speed bonus is unavailable for this visit.";
         else description += unfinished ? "\nYou keep your correct answers and unlocked hints." : "\nStalls you have opened keep their difficulty.";
         practiceDescription.text = notice ?? description;
+
         for (int i = 0; i < practiceChoices.Length; i++)
         {
             SetDifficultyButtonSelected(practiceChoices[i], i == (int)practiceSelection);
             practiceChoices[i].interactable = eligible > 0 && !practiceBusy && !practiceNeedsSync;
         }
-        practiceConfirmLabel.text = practiceNeedsSync ? "Refresh settings" : $"Use {practiceSelection} for {(unfinished ? "unfinished" : "new")} stalls";
+        practiceConfirmLabel.text = practiceNeedsSync ? "Refresh settings"
+            : $"Use {practiceSelection} for {(unfinished ? "remaining" : "new")} stalls";
         practiceConfirm.interactable = !practiceBusy && (practiceNeedsSync || affected > 0);
         practiceClose.interactable = !practiceBusy;
     }
@@ -247,8 +493,17 @@ public sealed partial class VoucherAdventureController
         {
             if (this == null || voucherSessionId != session) return;
             practiceBusy = false;
-            if (ApplyPractice(state)) ClosePracticeSettings();
-            else { practiceNeedsSync = true; SyncPracticeSettings(); }
+            if (!ApplyPractice(state))
+            {
+                practiceNeedsSync = true;
+                SyncPracticeSettings();
+                return;
+            }
+
+            if (panelSource == NudgeSource.Stretch) stretchNudgeAccepted = true;
+            practiceNotice = PracticeNoticeFor(practiceSelection);
+            panelSource = NudgeSource.None;
+            ClosePracticeSettings();
         }, error =>
         {
             if (this == null || voucherSessionId != session) return;
