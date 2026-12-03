@@ -10,7 +10,7 @@ using UnityEngine.UI;
 /// <summary>
 /// Runs the walkable Voucher Adventure minigame.
 /// </summary>
-public sealed class VoucherAdventureController : MonoBehaviour
+public sealed partial class VoucherAdventureController : MonoBehaviour
 {
     private const int VoucherValue = 4000;
     private const float HardTimeLimit = 90f;
@@ -59,8 +59,6 @@ public sealed class VoucherAdventureController : MonoBehaviour
         new(
             "Pepper Bun", "胡椒餅", 800, 2, 1200, "Second item half price",
             "第二個半價",
-            "It means the first item is full price and the second costs 50%.",
-            "$8.00 + ($8.00 × 50%) = ?",
             new[]
             {
                 "Vendor: 新鮮的胡椒餅，一個八箍。",
@@ -73,31 +71,22 @@ public sealed class VoucherAdventureController : MonoBehaviour
                     QuestionSkill.RuleMeaning,
                     "How much does the second bun cost?",
                     400,
-                    "Only the second bun is discounted; it costs 50% of the original price.",
-                    "$8.00 × 50% = ?",
                     "Correct. The second bun costs $4.00."),
                 new OfferQuestion(
                     QuestionSkill.PriceCalculation,
                     "What is the total price for both pepper buns?",
                     1200,
-                    "Add the full-price first bun and the half-price second bun.",
-                    "$8.00 + $4.00 = ?",
                     "Correct. Both pepper buns cost $12.00 in total.",
-                    400,
-                    "$4.00 is only the second bun's price. Add the full-price first bun too.")
+                    400)
             },
             new OfferQuestion(
                 QuestionSkill.Transfer,
                 "Challenge: If each bun cost $10.00 with the same offer, what would two buns cost?",
                 1500,
-                "Apply the same rule to the new original price.",
-                "$10.00 + ($10.00 × 50%) = ?",
                 "Correct. The same offer would make two $10.00 buns cost $15.00.")),
         new(
             "Chicken Wing Rice Roll", "雞翅包飯", 1000, 1, 800, "20% off",
             "減兩成",
-            "It means you pay 80% of the original price.",
-            "$10.00 × 80% = ?",
             new[]
             {
                 "Vendor: 雞翅包飯原價一個十箍。",
@@ -110,31 +99,22 @@ public sealed class VoucherAdventureController : MonoBehaviour
                     QuestionSkill.RuleMeaning,
                     "How much is taken off the $10.00 original price?",
                     200,
-                    "The discount is 20% of the original price.",
-                    "$10.00 × 20% = ?",
                     "Correct. The discount amount is $2.00."),
                 new OfferQuestion(
                     QuestionSkill.PriceCalculation,
                     "What price do you pay after the discount?",
                     800,
-                    "Subtract the $2.00 discount from the $10.00 original price.",
-                    "$10.00 − $2.00 = ?",
                     "Correct. You pay $8.00.",
-                    200,
-                    "$2.00 is the discount amount, not the final price. Subtract it from $10.00.")
+                    200)
             },
             new OfferQuestion(
                 QuestionSkill.Transfer,
                 "Challenge: A different item costs $15.00 with the same offer. What price would you pay?",
                 1200,
-                "Apply the same percentage discount to the new price.",
-                "$15.00 × 80% = ?",
                 "Correct. A $15.00 item would cost $12.00.")),
         new(
             "Hsinchu Pork Ball", "新竹貢丸", 1000, 1, 700, "30% off",
             "減三成",
-            "It means you pay 70% of the original price.",
-            "$10.00 × 70% = ?",
             new[]
             {
                 "Vendor: 新竹貢丸原價一個十箍。",
@@ -147,31 +127,22 @@ public sealed class VoucherAdventureController : MonoBehaviour
                     QuestionSkill.RuleMeaning,
                     "How much is taken off the $10.00 original price?",
                     300,
-                    "The discount is 30% of the original price.",
-                    "$10.00 × 30% = ?",
                     "Correct. The discount amount is $3.00."),
                 new OfferQuestion(
                     QuestionSkill.PriceCalculation,
                     "What price do you pay after the discount?",
                     700,
-                    "Subtract the $3.00 discount from the $10.00 original price.",
-                    "$10.00 − $3.00 = ?",
                     "Correct. You pay $7.00.",
-                    300,
-                    "$3.00 is the discount amount, not the final price. Subtract it from $10.00.")
+                    300)
             },
             new OfferQuestion(
                 QuestionSkill.Transfer,
                 "Challenge: A different item costs $20.00 with the same offer. What price would you pay?",
                 1400,
-                "Apply the same percentage discount to the new price.",
-                "$20.00 × 70% = ?",
                 "Correct. A $20.00 item would cost $14.00.")),
         new(
             "Tube Rice Pudding", "筒仔米糕", 600, 2, 600, "Buy one, get one free",
             "買一個送一個",
-            "It means you pay for only one item and receive two.",
-            "Pay for 1 × $6.00 and receive 2 items.",
             new[]
             {
                 "Vendor: 筒仔米糕一個六箍。",
@@ -184,31 +155,22 @@ public sealed class VoucherAdventureController : MonoBehaviour
                     QuestionSkill.RuleMeaning,
                     "How much does the second rice pudding cost?",
                     0,
-                    "You pay full price for the first item; the second item is free.",
-                    "Second item price = $0.00",
                     "Correct. The second rice pudding is free."),
                 new OfferQuestion(
                     QuestionSkill.PriceCalculation,
                     "What is the total price for both rice puddings?",
                     600,
-                    "Add the $6.00 first item and the $0.00 free item.",
-                    "$6.00 + $0.00 = ?",
                     "Correct. Both rice puddings cost $6.00 in total.",
-                    0,
-                    "$0.00 is only the second pudding's price. You still pay $6.00 for the first one.")
+                    0)
             },
             new OfferQuestion(
                 QuestionSkill.Transfer,
                 "Challenge: If each pudding cost $8.00 with the same offer, what would two cost?",
                 800,
-                "Apply the same free-item rule to the new original price.",
-                "$8.00 + $0.00 = ?",
                 "Correct. The same offer would make two $8.00 puddings cost $8.00.")),
         new(
             "Steamed Taro Cake", "芋粿巧", 500, 1, 300, "$2 off",
             "一個減兩箍",
-            "It means subtract $2 from the original price.",
-            "$5.00 − $2.00 = ?",
             new[]
             {
                 "Vendor: 芋粿巧一個五箍。",
@@ -222,25 +184,18 @@ public sealed class VoucherAdventureController : MonoBehaviour
                     QuestionSkill.RuleMeaning,
                     "How much is taken off the $5.00 original price?",
                     200,
-                    "The offer subtracts $2.00 from the original price.",
-                    "Discount amount = $2.00",
                     "Correct. The discount amount is $2.00."),
                 new OfferQuestion(
                     QuestionSkill.PriceCalculation,
                     "What price do you pay after the discount?",
                     300,
-                    "Subtract the $2.00 discount from the $5.00 original price.",
-                    "$5.00 − $2.00 = ?",
                     "Correct. You pay $3.00.",
-                    200,
-                    "$2.00 is the discount amount, not the final price. Subtract it from $5.00.")
+                    200)
             },
             new OfferQuestion(
                 QuestionSkill.Transfer,
                 "Challenge: A different item costs $9.00 with the same offer. What price would you pay?",
                 700,
-                "Apply the same fixed discount to the new price.",
-                "$9.00 − $2.00 = ?",
                 "Correct. A $9.00 item would cost $7.00.")),
     };
 
@@ -311,7 +266,13 @@ public sealed class VoucherAdventureController : MonoBehaviour
     private Button priceInputButton;
     private Button checkPriceButton;
     private Button offerAudioButton;
-    private Button englishHelpButton;
+    private Button offerPojButton;
+    private TMP_Text offerPojButtonLabel;
+    private Button hintButton;
+    private Button reviewHintsButton;
+    private TMP_Text reviewHintsLabel;
+    private TMP_Text hintButtonLabel;
+    private TMP_Text hintText;
     private Button closePriceButton;
     private Button addToBasketButton;
     private Button removeButton;
@@ -330,14 +291,24 @@ public sealed class VoucherAdventureController : MonoBehaviour
     private int[] quantities;
     private int[] offerQuestionSteps;
     private int[] offerQuestionAttempts;
-    private string[] offerAudioPaths;
+    private DialogueContent[] offerLines;
+    private HintProgress[] questionHints;
+    private sealed class HintProgress
+    {
+        public int Level;
+        public readonly List<string> History = new();
+        public int Displayed;
+        public string Misconception;
+        public VoucherEventRequest Pending;
+        public bool Saving;
+    }
     private bool[] ruleChecksCompleted;
     private bool[] priceChecksCompleted;
     private bool[] transferChecksCompleted;
     private bool[] ruleFirstTryCorrect;
     private bool[] priceFirstTryCorrect;
     private bool[] transferFirstTryCorrect;
-    private bool[] englishHelpUsed;
+    private bool[] hintedVendors;
     private int spent;
     private float timeRemaining;
     private bool gameActive;
@@ -359,6 +330,7 @@ public sealed class VoucherAdventureController : MonoBehaviour
     private bool voucherCompletionInProgress;
     private bool abandonRequestInProgress;
     private bool usingVoucherBackendSession;
+    private bool supportsHintEvents;
     private string voucherSessionId = string.Empty;
     private int basketRevision;
     private int sessionInitialRemainingMs;
@@ -371,10 +343,11 @@ public sealed class VoucherAdventureController : MonoBehaviour
     private AudioClip voucherDialogueClip;
     private Coroutine dialogueAudioLoadRoutine;
     private string activeDialogueAudioPath = string.Empty;
+    private bool dialogueAudioUnavailable;
     private DialogueResponseData backendDialogueNode;
     private VoucherLanguageMode voucherLanguageMode;
 
-    private enum Difficulty
+    internal enum Difficulty
     {
         Easy,
         Medium,
@@ -383,12 +356,13 @@ public sealed class VoucherAdventureController : MonoBehaviour
 
     private enum VoucherLanguageMode
     {
-        English,
+        Audio,
+        Poj,
         Han,
-        Poj
+        English
     }
 
-    private enum QuestionSkill
+    internal enum QuestionSkill
     {
         RuleMeaning,
         PriceCalculation,
@@ -413,15 +387,13 @@ public sealed class VoucherAdventureController : MonoBehaviour
         public readonly int BundlePrice;
         public readonly string OfferLabel;
         public readonly string HanOfferLabel;
-        public readonly string CalculationHint;
-        public readonly string FormulaHint;
         public readonly string[] Conversation;
         public readonly OfferQuestion[] CoreQuestions;
         public readonly OfferQuestion[] HardQuestions;
 
         public VendorOffer(
             string name, string hanzi, int basePrice, int bundleSize, int bundlePrice,
-            string offerLabel, string hanOfferLabel, string calculationHint, string formulaHint,
+            string offerLabel, string hanOfferLabel,
             string[] conversation, OfferQuestion[] coreQuestions, OfferQuestion hardQuestion)
         {
             Name = name;
@@ -431,8 +403,6 @@ public sealed class VoucherAdventureController : MonoBehaviour
             BundlePrice = bundlePrice;
             OfferLabel = offerLabel;
             HanOfferLabel = hanOfferLabel;
-            CalculationHint = calculationHint;
-            FormulaHint = formulaHint;
             Conversation = conversation;
             CoreQuestions = coreQuestions;
             HardQuestions = new OfferQuestion[coreQuestions.Length + 1];
@@ -455,25 +425,17 @@ public sealed class VoucherAdventureController : MonoBehaviour
         public readonly QuestionSkill Skill;
         public readonly string Prompt;
         public readonly int CorrectPrice;
-        public readonly string CalculationHint;
-        public readonly string FormulaHint;
         public readonly string CorrectFeedback;
         public readonly int CommonWrongPrice;
-        public readonly string MisconceptionFeedback;
 
         public OfferQuestion(
-            QuestionSkill skill, string prompt, int correctPrice, string calculationHint,
-            string formulaHint, string correctFeedback, int commonWrongPrice = -1,
-            string misconceptionFeedback = null)
+            QuestionSkill skill, string prompt, int correctPrice, string correctFeedback, int commonWrongPrice = -1)
         {
             Skill = skill;
             Prompt = prompt;
             CorrectPrice = correctPrice;
-            CalculationHint = calculationHint;
-            FormulaHint = formulaHint;
             CorrectFeedback = correctFeedback;
             CommonWrongPrice = commonWrongPrice;
-            MisconceptionFeedback = misconceptionFeedback;
         }
     }
 
@@ -487,7 +449,7 @@ public sealed class VoucherAdventureController : MonoBehaviour
         public int RuleFirstTry;
         public int PriceFirstTry;
         public int TransferFirstTry;
-        public int EnglishHelpUsed;
+        public int HintedVendors;
     }
 
     private void Awake()
@@ -506,6 +468,13 @@ public sealed class VoucherAdventureController : MonoBehaviour
 
     private void Update()
     {
+        if (practice != null && practiceButton != null && gameActive)
+            practiceButton.interactable = !vendorFlowActive && !PracticeRequestPending;
+        if (practiceRoot != null && practiceRoot.activeSelf && Input.GetKeyDown(KeyCode.Escape))
+        {
+            ClosePracticeSettings();
+            return;
+        }
         if (leaveConfirmRoot != null && leaveConfirmRoot.activeSelf && Input.GetKeyDown(KeyCode.Escape))
         {
             CancelLeaveConfirmation();
@@ -524,7 +493,7 @@ public sealed class VoucherAdventureController : MonoBehaviour
             return;
         }
 
-        if (priceCheckPanel != null && priceCheckPanel.activeSelf)
+        if (priceCheckPanel != null && priceCheckPanel.activeInHierarchy)
         {
             if (priceInputFocused
                 && Input.GetMouseButtonDown(0)
@@ -542,7 +511,8 @@ public sealed class VoucherAdventureController : MonoBehaviour
             return;
         }
 
-        if (!gameActive || selectedDifficulty != Difficulty.Hard || resultRoot.activeSelf || !speedBonusAvailable)
+        if (!gameActive || selectedDifficulty != Difficulty.Hard || resultRoot.activeSelf || !speedBonusAvailable
+            || PracticePanelOpen)
         {
             return;
         }
@@ -574,6 +544,7 @@ public sealed class VoucherAdventureController : MonoBehaviour
     public bool CanOpenVendor(int index)
     {
         return gameActive
+            && !practiceBusy
             && index >= 0
             && index < offers.Length
             && HokkienInteractionState.CurrentMode == HokkienInteractionMode.World;
@@ -591,12 +562,13 @@ public sealed class VoucherAdventureController : MonoBehaviour
         activeVendorId = string.IsNullOrWhiteSpace(vendorId) ? VoucherVendorIds[index] : vendorId;
         activeVendorName = offers[index].Name;
         activeVendorPortrait = portrait;
+        ResetPracticeNudgeVisit();
         conversationLineIndex = 0;
         vendorConversationToken++;
         vendorFlowActive = true;
         usingBackendDialogue = true;
         backendOptionSelectionInProgress = false;
-        voucherLanguageMode = VoucherLanguageMode.Han;
+        voucherLanguageMode = solvedOffers[index] ? VoucherLanguageMode.English : VoucherLanguageMode.Audio;
         SetPlayerPaused(true);
         standardDialogueCanvasGroup.alpha = 1f;
         standardDialoguePanel.SetActive(true);
@@ -650,6 +622,7 @@ public sealed class VoucherAdventureController : MonoBehaviour
         BuildIntro();
         BuildHud();
         BuildOfferDetails();
+        BuildPracticeSettings();
         BuildPurchasePanel();
         BuildResult();
         BuildNavigationDialogs();
@@ -748,6 +721,9 @@ public sealed class VoucherAdventureController : MonoBehaviour
         basketToggleLabel.textWrappingMode = TextWrappingModes.NoWrap;
         basketToggleLabel.overflowMode = TextOverflowModes.Overflow;
 
+        practiceButton = CreateButton("PracticeSettingsButton", statusCard.transform, "Practice Settings", 17f,
+            OpenPracticeSettings, out RectTransform practiceRect, out _);
+        AnchorTopRight(practiceRect, new Vector2(-310f, -145f), new Vector2(220f, 38f));
         BuildPurchasedItems(statusCard.transform);
 
         Button finishButton = CreateButton(
@@ -774,7 +750,7 @@ public sealed class VoucherAdventureController : MonoBehaviour
 
         TMP_Text hint = CreateText(
             "Hint", card.transform,
-            "Listen to vendors to reveal offers. Complete the meaning and price checks to reveal each unit price.",
+            "Listen for the original price. Complete all checks at a stall to reveal its offer and unit price.",
             19f, FontStyles.Normal);
         SetCenteredRect(hint.rectTransform, new Vector2(0f, 195f), new Vector2(980f, 40f));
         hint.alignment = TextAlignmentOptions.Center;
@@ -884,6 +860,10 @@ public sealed class VoucherAdventureController : MonoBehaviour
             "ReplayOfferAudioButton", priceCheckPanel.transform, "Replay Offer Audio", 19f,
             ReplayCurrentOfferAudio, out RectTransform audioRect, out offerAudioButtonLabel);
         SetCenteredRect(audioRect, new Vector2(0f, 125f), new Vector2(270f, 44f));
+        offerPojButton = CreateButton(
+            "OfferPojButton", priceCheckPanel.transform, "Show POJ", 19f, ToggleOfferPoj,
+            out RectTransform pojRect, out offerPojButtonLabel);
+        SetCenteredRect(pojRect, new Vector2(155f, 125f), new Vector2(200f, 44f));
 
         purchasePrice = CreateText("PricePrompt", priceCheckPanel.transform, string.Empty, 22f, FontStyles.Normal);
         SetRect(purchasePrice.rectTransform, new Vector2(90f, -250f), new Vector2(-90f, -340f));
@@ -915,7 +895,7 @@ public sealed class VoucherAdventureController : MonoBehaviour
         SetCenteredRect(checkRect, new Vector2(170f, -55f), new Vector2(300f, 62f));
 
         priceFeedback = CreateText("Feedback", priceCheckPanel.transform, string.Empty, 20f, FontStyles.Normal);
-        SetRect(priceFeedback.rectTransform, new Vector2(75f, -440f), new Vector2(-75f, -515f));
+        SetRect(priceFeedback.rectTransform, new Vector2(75f, -431f), new Vector2(-75f, -478f));
         priceFeedback.alignment = TextAlignmentOptions.Center;
         priceFeedback.textWrappingMode = TextWrappingModes.Normal;
         priceFeedback.overflowMode = TextOverflowModes.Overflow;
@@ -923,10 +903,20 @@ public sealed class VoucherAdventureController : MonoBehaviour
         priceFeedback.fontSizeMin = 17f;
         priceFeedback.fontSizeMax = 20f;
 
-        englishHelpButton = CreateButton(
-            "EnglishHelpButton", priceCheckPanel.transform, "English Help", 20f, ShowEnglishHelp,
-            out RectTransform englishHelpRect, out _);
-        SetCenteredRect(englishHelpRect, new Vector2(-175f, -275f), new Vector2(250f, 58f));
+        hintText = CreateText("CurrentHint", priceCheckPanel.transform, string.Empty, 20f, FontStyles.Normal);
+        SetRect(hintText.rectTransform, new Vector2(75f, -482f), new Vector2(-75f, -572f));
+        hintText.alignment = TextAlignmentOptions.Center;
+        hintText.enableAutoSizing = true;
+        hintText.fontSizeMin = 16f;
+        hintText.fontSizeMax = 20f;
+        hintButton = CreateButton("HintButton", priceCheckPanel.transform, "Hint", 20f, RevealHint,
+            out RectTransform hintRect, out hintButtonLabel);
+        SetCenteredRect(hintRect, new Vector2(-175f, -275f), new Vector2(250f, 58f));
+
+        reviewHintsButton = CreateButton("ReviewHintsButton", priceCheckPanel.transform, "Review hints", 19f,
+            ReviewPreviousHint, out RectTransform reviewRect, out reviewHintsLabel);
+        SetCenteredRect(reviewRect, new Vector2(0f, -275f), new Vector2(210f, 58f));
+        reviewHintsButton.gameObject.SetActive(false);
 
         closePriceButton = CreateButton(
             "ClosePriceButton", priceCheckPanel.transform, "Return to Market", 21f, CloseDialogue,
@@ -972,6 +962,7 @@ public sealed class VoucherAdventureController : MonoBehaviour
             out RectTransform closeBasketRect, out _);
         SetCenteredRect(closeBasketRect, new Vector2(0f, -265f), new Vector2(300f, 58f));
 
+        BuildPracticeNudges();
         priceCheckPanel.SetActive(false);
         basketPanel.SetActive(false);
     }
@@ -1115,9 +1106,9 @@ public sealed class VoucherAdventureController : MonoBehaviour
         selectedDifficulty = difficulty;
         string[] descriptions =
         {
-            "Audio and Han subtitles, optional English meaning help, and guided feedback. Shopping is optional.",
-            "Audio and Han subtitles with rule hints only. No English help or formulas; buying from 2 vendors is a bonus goal.",
-            "No English help or answer hints. Each offer adds a transfer challenge; shopping and the 90-second timer are bonus goals."
+            "Listen with optional POJ. Each question has up to three hints. Shopping is optional.",
+            "Listen with optional POJ and up to two hints per question. Buying from 2 vendors is a bonus goal.",
+            "Listen with optional POJ and one self-check per question. Each offer adds a transfer challenge. Shopping and the 90-second timer are bonus goals."
         };
         difficultyDescription.text = descriptions[(int)difficulty];
         difficultyDescription.color = TextColor;
@@ -1178,6 +1169,7 @@ public sealed class VoucherAdventureController : MonoBehaviour
         APIManager.Instance.CreateVoucherSession(
             new VoucherSessionCreateRequest
             {
+                practice_settings = true,
                 player_id = playerId,
                 difficulty = requestedDifficulty.ToString().ToLowerInvariant(),
                 content_version = VoucherContentVersion
@@ -1264,6 +1256,10 @@ public sealed class VoucherAdventureController : MonoBehaviour
             _ => Difficulty.Easy
         });
         usingVoucherBackendSession = true;
+        practice = ValidPractice(session.practice) ? session.practice : null;
+        practiceBusy = false;
+        practiceNeedsSync = false;
+        supportsHintEvents = session.supports_hint_events;
         voucherSessionId = session.session_id;
         basketRevision = session.basket?.client_revision ?? 0;
         sessionInitialRemainingMs = session.timer?.remaining_ms ?? 0;
@@ -1289,6 +1285,7 @@ public sealed class VoucherAdventureController : MonoBehaviour
 
     private void InitializeGameState()
     {
+        ResetPracticeNudges();
         SetBasketExpanded(false);
         spent = 0;
         timeRemaining = selectedDifficulty == Difficulty.Hard && sessionInitialRemainingMs > 0
@@ -1299,18 +1296,20 @@ public sealed class VoucherAdventureController : MonoBehaviour
         solvedOffers = new bool[offers.Length];
         offerQuestionSteps = new int[offers.Length];
         offerQuestionAttempts = new int[offers.Length];
-        offerAudioPaths = new string[offers.Length];
+        offerLines = new DialogueContent[offers.Length];
+        questionHints = new HintProgress[offers.Length];
+        for (int i = 0; i < offers.Length; i++) questionHints[i] = new HintProgress();
         ruleChecksCompleted = new bool[offers.Length];
         priceChecksCompleted = new bool[offers.Length];
         transferChecksCompleted = new bool[offers.Length];
         ruleFirstTryCorrect = new bool[offers.Length];
         priceFirstTryCorrect = new bool[offers.Length];
         transferFirstTryCorrect = new bool[offers.Length];
-        englishHelpUsed = new bool[offers.Length];
+        hintedVendors = new bool[offers.Length];
         voucherAttemptInProgress = false;
         basketSyncInProgress = false;
         voucherCompletionInProgress = false;
-        speedBonusAvailable = selectedDifficulty == Difficulty.Hard;
+        speedBonusAvailable = SpeedEligible;
         timerCheckpointElapsed = 0f;
         vendorFlowActive = false;
         activeVendorIndex = -1;
@@ -1352,7 +1351,10 @@ public sealed class VoucherAdventureController : MonoBehaviour
                 return;
             }
 
-            FetchBackendDialogueNode(sessionVendor.dialogue_node_id, token);
+            if (practice != null && (practiceNeedsSync || string.IsNullOrEmpty(LockedDifficulty(activeVendorIndex))))
+                StartPracticeStall(sessionVendor, token);
+            else
+                FetchBackendDialogueNode(sessionVendor.dialogue_node_id, token);
             return;
         }
 
@@ -1460,9 +1462,9 @@ public sealed class VoucherAdventureController : MonoBehaviour
         standardNameText.SetText(activeVendorName);
         standardPortrait.sprite = activeVendorPortrait;
         ClearBackendOptions();
-        ApplyVoucherDialogueLanguage();
-        CacheOfferAudioPath(node);
+        CacheOfferLine(node);
         LoadVoucherDialogueAudio(node.dialogue.audio, token);
+        ApplyVoucherDialogueLanguage();
 
         DialogueOption[] options = node.options;
         if (options != null && options.Length > 0)
@@ -1489,11 +1491,9 @@ public sealed class VoucherAdventureController : MonoBehaviour
         }
     }
 
-    private void CacheOfferAudioPath(DialogueResponseData node)
+    private void CacheOfferLine(DialogueResponseData node)
     {
-        if (activeVendorIndex < 0 || offerAudioPaths == null
-            || node?.dialogue == null || string.IsNullOrWhiteSpace(node.dialogue.audio)
-            || node.options == null)
+        if (activeVendorIndex < 0 || node?.dialogue == null || node.options == null)
         {
             return;
         }
@@ -1502,8 +1502,7 @@ public sealed class VoucherAdventureController : MonoBehaviour
         {
             if (TryGetRevealMetadata(option, out _))
             {
-                // Keep the offer line separate from the vendor's greeting audio.
-                offerAudioPaths[activeVendorIndex] = node.dialogue.audio;
+                offerLines[activeVendorIndex] = node.dialogue;
                 return;
             }
         }
@@ -1551,6 +1550,7 @@ public sealed class VoucherAdventureController : MonoBehaviour
         }
 
         backendOptionSelectionInProgress = true;
+        standardLanguageButton.gameObject.SetActive(false);
         StopVoucherDialogueAudio();
         ClearBackendOptions();
 
@@ -1753,7 +1753,7 @@ public sealed class VoucherAdventureController : MonoBehaviour
 
     private int CurrentRemainingMs()
     {
-        return selectedDifficulty == Difficulty.Hard
+        return SpeedEligible
             ? Mathf.Max(0, Mathf.RoundToInt(timeRemaining * 1000f))
             : 0;
     }
@@ -1814,28 +1814,26 @@ public sealed class VoucherAdventureController : MonoBehaviour
             return;
         }
 
-        string offerInstanceId = offerIndex >= 0 && sessionVendorsByIndex != null
-            ? sessionVendorsByIndex[offerIndex]?.offer_instance_id
-            : null;
-        APIManager.Instance.RecordVoucherEvent(
-            voucherSessionId,
-            new VoucherEventRequest
-            {
-                event_id = System.Guid.NewGuid().ToString(),
-                event_type = eventType,
-                offer_instance_id = offerInstanceId,
-                dialogue_node_id = dialogueNode,
-                occurred_at = System.DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture),
-                metadata = new VoucherEventMetadata { remaining_ms = CurrentRemainingMs() }
-            },
-            null,
-            error => Debug.LogWarning(
-                $"[Voucher Adventure] Event '{eventType}' was not saved: {error?.message}"));
+        APIManager.Instance.RecordVoucherEvent(voucherSessionId, CreateVoucherEvent(eventType, offerIndex, dialogueNode),
+            null, error => Debug.LogWarning($"[Voucher Adventure] Event '{eventType}' was not saved: {error?.message}"));
+    }
+
+    private VoucherEventRequest CreateVoucherEvent(string eventType, int offerIndex, string dialogueNode)
+    {
+        return new VoucherEventRequest
+        {
+            event_id = System.Guid.NewGuid().ToString(),
+            event_type = eventType,
+            offer_instance_id = offerIndex >= 0 ? sessionVendorsByIndex?[offerIndex]?.offer_instance_id : null,
+            dialogue_node_id = dialogueNode,
+            occurred_at = System.DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture),
+            metadata = new VoucherEventMetadata { remaining_ms = CurrentRemainingMs() }
+        };
     }
 
     private void OnApplicationPause(bool paused)
     {
-        if (selectedDifficulty != Difficulty.Hard || !gameActive)
+        if (!SpeedEligible || !gameActive)
         {
             return;
         }
@@ -1870,27 +1868,47 @@ public sealed class VoucherAdventureController : MonoBehaviour
             return;
         }
 
-        voucherLanguageMode = selectedDifficulty == Difficulty.Easy
-            ? voucherLanguageMode switch
-            {
-                VoucherLanguageMode.Han => VoucherLanguageMode.English,
-                VoucherLanguageMode.English => VoucherLanguageMode.Poj,
-                _ => VoucherLanguageMode.Han
-            }
-            : voucherLanguageMode == VoucherLanguageMode.Han
-                ? VoucherLanguageMode.Poj
-                : VoucherLanguageMode.Han;
-        if (voucherLanguageMode == VoucherLanguageMode.English
-            && activeVendorIndex >= 0 && englishHelpUsed != null)
+        voucherLanguageMode = NextVoucherLanguage();
+        if (voucherLanguageMode == VoucherLanguageMode.Poj)
         {
-            bool firstUse = !englishHelpUsed[activeVendorIndex];
-            englishHelpUsed[activeVendorIndex] = true;
-            if (firstUse)
-            {
-                SendVoucherEvent("ENGLISH_SUPPORT_USED", activeVendorIndex, backendDialogueNode?.dialogue_node);
-            }
+            pojViewedThisVisit = true;
+            if (supportsHintEvents)
+                SendVoucherEvent("POJ_VIEWED", activeVendorIndex, backendDialogueNode.dialogue_node);
         }
         ApplyVoucherDialogueLanguage();
+    }
+
+    private VoucherLanguageMode NextVoucherLanguage()
+    {
+        DialogueContent line = backendDialogueNode.dialogue;
+        if (!solvedOffers[activeVendorIndex])
+        {
+            return voucherLanguageMode == VoucherLanguageMode.Audio && !string.IsNullOrWhiteSpace(line.translation_POJ)
+                ? VoucherLanguageMode.Poj : VoucherLanguageMode.Audio;
+        }
+
+        // Review uses the tutorial's EN -> Han -> POJ cycle, skipping missing translations.
+        int current = System.Array.IndexOf(ReviewLanguages, voucherLanguageMode);
+        for (int step = 1; step <= ReviewLanguages.Length; step++)
+        {
+            var mode = ReviewLanguages[(current + step) % ReviewLanguages.Length];
+            if (!string.IsNullOrWhiteSpace(DialogueTranslation(line, mode))) return mode;
+        }
+        return VoucherLanguageMode.Audio;
+    }
+
+    private static readonly VoucherLanguageMode[] ReviewLanguages =
+        { VoucherLanguageMode.English, VoucherLanguageMode.Han, VoucherLanguageMode.Poj };
+
+    private static string DialogueTranslation(DialogueContent line, VoucherLanguageMode mode)
+    {
+        return mode switch
+        {
+            VoucherLanguageMode.English => line.text,
+            VoucherLanguageMode.Han => line.translation_HAN,
+            VoucherLanguageMode.Poj => line.translation_POJ,
+            _ => null
+        };
     }
 
     private void ApplyVoucherDialogueLanguage()
@@ -1901,28 +1919,26 @@ public sealed class VoucherAdventureController : MonoBehaviour
             return;
         }
 
-        string displayText = voucherLanguageMode switch
+        if (voucherLanguageMode != VoucherLanguageMode.Audio
+            && string.IsNullOrWhiteSpace(DialogueTranslation(dialogue, voucherLanguageMode)))
         {
-            VoucherLanguageMode.Han when !string.IsNullOrWhiteSpace(dialogue.translation_HAN)
-                => dialogue.translation_HAN,
-            VoucherLanguageMode.Poj when !string.IsNullOrWhiteSpace(dialogue.translation_POJ)
-                => dialogue.translation_POJ,
-            VoucherLanguageMode.Poj when !string.IsNullOrWhiteSpace(dialogue.translation_HAN)
-                => dialogue.translation_HAN,
-            _ => dialogue.text
-        };
-        standardDialogueText.SetText(displayText);
-
-        bool hasTranslation = !string.IsNullOrWhiteSpace(dialogue.translation_HAN)
-            || !string.IsNullOrWhiteSpace(dialogue.translation_POJ);
-        standardLanguageButton.gameObject.SetActive(hasTranslation);
+            voucherLanguageMode = VoucherLanguageMode.Audio;
+        }
+        string transcript = DialogueTranslation(dialogue, voucherLanguageMode);
+        string displayText = string.IsNullOrWhiteSpace(transcript) ? "Listen to the vendor." : transcript;
+        standardDialogueText.SetText(dialogueAudioUnavailable
+            ? displayText + "\nAudio unavailable. Select the speaker to retry."
+            : displayText);
+        VoucherLanguageMode next = NextVoucherLanguage();
+        standardLanguageButton.gameObject.SetActive(next != voucherLanguageMode);
         if (standardLanguageLabel != null)
         {
             standardLanguageLabel.SetText(voucherLanguageMode switch
             {
                 VoucherLanguageMode.Han => "漢",
                 VoucherLanguageMode.Poj => "POJ",
-                _ => "EN"
+                VoucherLanguageMode.English => "EN",
+                _ => "Audio"
             });
         }
     }
@@ -1932,6 +1948,7 @@ public sealed class VoucherAdventureController : MonoBehaviour
         StopVoucherDialogueAudio();
         if (string.IsNullOrWhiteSpace(audioPath) || APIManager.Instance == null)
         {
+            ShowVoucherAudioRetry();
             return;
         }
 
@@ -1955,20 +1972,27 @@ public sealed class VoucherAdventureController : MonoBehaviour
         if (request.result != UnityWebRequest.Result.Success)
         {
             Debug.LogWarning($"[Voucher Adventure] Failed to load dialogue audio: {request.error}");
-            standardAudioButton.gameObject.SetActive(false);
+            ShowVoucherAudioRetry();
             yield break;
         }
 
         voucherDialogueClip = DownloadHandlerAudioClip.GetContent(request);
         if (voucherDialogueClip == null)
         {
-            standardAudioButton.gameObject.SetActive(false);
+            ShowVoucherAudioRetry();
             yield break;
         }
 
         voucherDialogueAudioSource.clip = voucherDialogueClip;
         standardAudioButton.gameObject.SetActive(true);
         voucherDialogueAudioSource.Play();
+    }
+
+    private void ShowVoucherAudioRetry()
+    {
+        dialogueAudioUnavailable = true;
+        standardAudioButton.gameObject.SetActive(true);
+        ApplyVoucherDialogueLanguage();
     }
 
     private string BuildVoucherAudioUrl(string audioPath)
@@ -2055,10 +2079,10 @@ public sealed class VoucherAdventureController : MonoBehaviour
 
     private string GetOfferAudioPath(int vendorIndex)
     {
-        if (offerAudioPaths != null && vendorIndex >= 0 && vendorIndex < offerAudioPaths.Length
-            && !string.IsNullOrWhiteSpace(offerAudioPaths[vendorIndex]))
+        string recordedPath = offerLines?[vendorIndex]?.audio;
+        if (!string.IsNullOrWhiteSpace(recordedPath))
         {
-            return offerAudioPaths[vendorIndex];
+            return recordedPath;
         }
 
         string dialogueNode = sessionVendorsByIndex != null
@@ -2078,6 +2102,25 @@ public sealed class VoucherAdventureController : MonoBehaviour
 
     private void ToggleVoucherDialogueAudio()
     {
+        if (dialogueAudioUnavailable && backendDialogueNode != null)
+        {
+            if (APIManager.Instance == null) return;
+            if (string.IsNullOrWhiteSpace(backendDialogueNode.dialogue.audio))
+            {
+                StopVoucherDialogueAudio();
+                ClearBackendOptions();
+                standardLanguageButton.gameObject.SetActive(false);
+                standardContinueButton.gameObject.SetActive(false);
+                standardDialogueText.SetText("Reloading dialogue...");
+                FetchBackendDialogueNode(backendDialogueNode.dialogue_node, vendorConversationToken);
+            }
+            else
+            {
+                LoadVoucherDialogueAudio(backendDialogueNode.dialogue.audio, vendorConversationToken);
+                if (!dialogueAudioUnavailable) ApplyVoucherDialogueLanguage();
+            }
+            return;
+        }
         if (voucherDialogueAudioSource == null || voucherDialogueClip == null)
         {
             return;
@@ -2097,6 +2140,7 @@ public sealed class VoucherAdventureController : MonoBehaviour
 
     private void StopVoucherDialogueAudio()
     {
+        dialogueAudioUnavailable = false;
         if (dialogueAudioLoadRoutine != null)
         {
             StopCoroutine(dialogueAudioLoadRoutine);
@@ -2147,7 +2191,7 @@ public sealed class VoucherAdventureController : MonoBehaviour
         {
             string reviewText = solvedOffers[activeVendorIndex]
                 ? $"優惠已經完成：{CurrentHanOfferLabel(activeVendorIndex)} / {CurrentEnglishOfferLabel(activeVendorIndex)}"
-                : $"這個優惠猶原有：{CurrentHanOfferLabel(activeVendorIndex)}";
+                : "Listen to the offer again in the price check.";
             ShowStandardDialogueLine(
                 false,
                 reviewText,
@@ -2164,7 +2208,8 @@ public sealed class VoucherAdventureController : MonoBehaviour
             ? "View Offer"
             : "Continue";
 
-        ShowStandardDialogueLine(playerSpeaking, displayText, buttonLabel);
+        ShowStandardDialogueLine(playerSpeaking,
+            solvedOffers[activeVendorIndex] ? displayText : "Listen to the vendor.", buttonLabel);
     }
 
     private void ShowStandardDialogueLine(bool playerSpeaking, string text, string buttonLabel)
@@ -2251,9 +2296,9 @@ public sealed class VoucherAdventureController : MonoBehaviour
         priceCheckPanel.SetActive(true);
         purchaseModalRoot.SetActive(true);
         int completedQuestions = offerQuestionSteps[activeVendorIndex];
-        priceFeedback.text = completedQuestions > 0
+        priceFeedback.text = TakePracticeNotice() ?? (completedQuestions > 0
             ? $"{completedQuestions} of {GetQuestionCount(activeVendorIndex)} checks complete. Continue with the next question."
-            : "Show that you understand the offer, then calculate its price.";
+            : "Show that you understand the offer, then calculate its price.");
         priceFeedback.color = SuccessColor;
         RefreshPriceCheckPanel();
     }
@@ -2267,19 +2312,20 @@ public sealed class VoucherAdventureController : MonoBehaviour
 
         SetPriceInputFocused(false);
         StopVoucherDialogueAudio();
+        HideGentleNudge();
         priceCheckPanel.SetActive(false);
         basketPanel.SetActive(true);
         purchaseModalRoot.SetActive(true);
-        purchaseFeedback.text = quantities[activeVendorIndex] > 0
+        purchaseFeedback.text = TakePracticeNotice() ?? (quantities[activeVendorIndex] > 0
             ? "This vendor's offer is in your basket. Remove it if you want to change your choice."
-            : "You may add this vendor's offer once, or return to the market.";
+            : "You may add this vendor's offer once, or return to the market.");
         purchaseFeedback.color = SuccessColor;
         RefreshPurchasePanel();
     }
 
     private void CheckPrice()
     {
-        if (activeVendorIndex < 0 || solvedOffers[activeVendorIndex] || voucherAttemptInProgress)
+        if (activeVendorIndex < 0 || solvedOffers[activeVendorIndex] || voucherAttemptInProgress || questionHints[activeVendorIndex].Saving)
         {
             return;
         }
@@ -2306,28 +2352,30 @@ public sealed class VoucherAdventureController : MonoBehaviour
         }
 
         VendorOffer offer = offers[activeVendorIndex];
-        OfferQuestion[] questions = offer.QuestionsFor(selectedDifficulty);
+        OfferQuestion[] questions = offer.QuestionsFor(StallDifficulty(activeVendorIndex));
         int questionIndex = offerQuestionSteps[activeVendorIndex];
         OfferQuestion question = questions[questionIndex];
         offerQuestionAttempts[activeVendorIndex]++;
         if (enteredPrice != question.CorrectPrice)
         {
-            priceFeedback.text = BuildWrongAnswerFeedback(
-                question, enteredPrice, offerQuestionAttempts[activeVendorIndex]);
-            priceFeedback.color = ErrorColor;
+            string misconception = question.CommonWrongPrice == enteredPrice
+                ? LocalPriceMisconception(activeVendorIndex) : null;
+            ShowWrongAnswerFeedback(misconception);
             return;
         }
 
         MarkQuestionCompleted(
             activeVendorIndex, question.Skill, offerQuestionAttempts[activeVendorIndex] == 1);
         bool hasAnotherQuestion = questionIndex + 1 < questions.Length;
+        TrackPracticeAnswer(true, !hasAnotherQuestion);
         if (hasAnotherQuestion)
         {
             offerQuestionSteps[activeVendorIndex]++;
             offerQuestionAttempts[activeVendorIndex] = 0;
+            questionHints[activeVendorIndex] = new HintProgress();
             enteredPriceText = string.Empty;
             RefreshPriceCheckPanel();
-            priceFeedback.text = question.CorrectFeedback + " Continue with the next question.";
+            priceFeedback.text = "Correct. Continue with the next question.";
             priceFeedback.color = SuccessColor;
             SetPriceInputFocused(true);
             return;
@@ -2349,6 +2397,7 @@ public sealed class VoucherAdventureController : MonoBehaviour
         VoucherQuestionInstance question = offer.questions[questionIndex];
         int attemptNumber = offerQuestionAttempts[vendorIndex] + 1;
         voucherAttemptInProgress = true;
+        hintButton.interactable = false;
         priceInputButton.interactable = false;
         checkPriceButton.interactable = false;
         priceFeedback.text = "Checking your answer...";
@@ -2362,7 +2411,6 @@ public sealed class VoucherAdventureController : MonoBehaviour
                 answer = enteredPrice,
                 answer_unit = question.answer_unit,
                 attempt_number = attemptNumber,
-                english_support_used = englishHelpUsed[vendorIndex],
                 response_time_ms = Mathf.Max(0, Mathf.RoundToInt((Time.unscaledTime - questionShownAt) * 1000f)),
                 remaining_ms = CurrentRemainingMs()
             },
@@ -2375,14 +2423,11 @@ public sealed class VoucherAdventureController : MonoBehaviour
                 }
 
                 priceInputButton.interactable = true;
-                checkPriceButton.interactable = true;
+                RefreshHints();
                 offerQuestionAttempts[vendorIndex] = attemptNumber;
                 if (!result.correct)
                 {
-                    priceFeedback.text = string.IsNullOrWhiteSpace(result.feedback_en)
-                        ? "Not quite. Try again."
-                        : result.feedback_en;
-                    priceFeedback.color = ErrorColor;
+                    ShowWrongAnswerFeedback(result.misconception);
                     questionShownAt = Time.unscaledTime;
                     return;
                 }
@@ -2390,13 +2435,15 @@ public sealed class VoucherAdventureController : MonoBehaviour
                 QuestionSkill skill = ParseQuestionSkill(question.skill);
                 MarkQuestionCompleted(vendorIndex, skill, attemptNumber == 1);
                 bool hasAnotherQuestion = questionIndex + 1 < offer.questions.Length;
+                TrackPracticeAnswer(true, !hasAnotherQuestion);
                 if (hasAnotherQuestion)
                 {
                     offerQuestionSteps[vendorIndex]++;
                     offerQuestionAttempts[vendorIndex] = 0;
+                    questionHints[vendorIndex] = new HintProgress();
                     enteredPriceText = string.Empty;
                     RefreshPriceCheckPanel();
-                    priceFeedback.text = (result.feedback_en ?? "Correct.") + " Continue with the next question.";
+                    priceFeedback.text = "Correct. Continue with the next question.";
                     priceFeedback.color = SuccessColor;
                     SetPriceInputFocused(true);
                     return;
@@ -2420,7 +2467,7 @@ public sealed class VoucherAdventureController : MonoBehaviour
                 }
 
                 priceInputButton.interactable = true;
-                checkPriceButton.interactable = true;
+                RefreshHints();
                 if (error?.expected_attempt_number > 0)
                 {
                     offerQuestionAttempts[vendorIndex] = error.expected_attempt_number - 1;
@@ -2577,9 +2624,8 @@ public sealed class VoucherAdventureController : MonoBehaviour
         int questionCount = GetQuestionCount(activeVendorIndex);
         int questionIndex = Mathf.Clamp(offerQuestionSteps[activeVendorIndex], 0, questionCount - 1);
         QuestionSkill skill = GetQuestionSkill(activeVendorIndex, questionIndex);
-        purchaseTitle.text = offer.Name;
-        purchaseDeal.text =
-            $"{offer.Hanzi}\nOriginal price: {Money(CurrentBasePrice(activeVendorIndex))} each";
+        purchaseTitle.text = practice == null ? offer.Name : $"{offer.Name}  ·  {StallDifficulty(activeVendorIndex)}";
+        RefreshOfferTranscript();
         offerAudioButtonLabel.SetText("Replay Offer Audio");
         offerAudioButton.interactable = APIManager.Instance != null && dialogueAudioLoadRoutine == null;
         purchasePrice.text =
@@ -2590,34 +2636,55 @@ public sealed class VoucherAdventureController : MonoBehaviour
         checkPriceButton.gameObject.SetActive(!solvedOffers[activeVendorIndex]);
         questionShownAt = Time.unscaledTime;
 
-        bool allowEnglishHelp = selectedDifficulty == Difficulty.Easy;
-        englishHelpButton.gameObject.SetActive(allowEnglishHelp && !solvedOffers[activeVendorIndex]);
-        RectTransform closeRect = closePriceButton.GetComponent<RectTransform>();
-        SetCenteredRect(
-            closeRect,
-            allowEnglishHelp ? new Vector2(175f, -275f) : new Vector2(0f, -275f),
-            new Vector2(280f, 58f));
+        RefreshHints();
+    }
+
+    private void ToggleOfferPoj()
+    {
+        voucherLanguageMode = voucherLanguageMode == VoucherLanguageMode.Poj
+            ? VoucherLanguageMode.Audio : VoucherLanguageMode.Poj;
+        if (voucherLanguageMode == VoucherLanguageMode.Poj)
+        {
+            // Reading the translation counts as support, so it resets the clean-answer streak later.
+            pojViewedThisVisit = true;
+            if (supportsHintEvents)
+                SendVoucherEvent("POJ_VIEWED", activeVendorIndex);
+        }
+        RefreshOfferTranscript();
+    }
+
+    private void RefreshOfferTranscript()
+    {
+        string poj = offerLines[activeVendorIndex]?.translation_POJ;
+        bool hasPoj = !string.IsNullOrWhiteSpace(poj);
+        bool showPoj = hasPoj && voucherLanguageMode == VoucherLanguageMode.Poj;
+        string item = offers[activeVendorIndex].Hanzi;
+        purchaseDeal.text = $"{item}    Original price: {Money(CurrentBasePrice(activeVendorIndex))} each"
+            + (showPoj ? "\n" + poj : string.Empty);
+        offerPojButton.gameObject.SetActive(hasPoj);
+        offerPojButtonLabel.SetText(showPoj ? "Hide POJ" : "Show POJ");
+        ((RectTransform)offerAudioButton.transform).anchoredPosition = new Vector2(hasPoj ? -115f : 0f, 125f);
     }
 
     private int GetQuestionCount(int vendorIndex)
     {
         return HasBackendOffer(vendorIndex)
             ? sessionOffersByIndex[vendorIndex].questions.Length
-            : offers[vendorIndex].QuestionsFor(selectedDifficulty).Length;
+            : offers[vendorIndex].QuestionsFor(StallDifficulty(vendorIndex)).Length;
     }
 
     private string GetQuestionPrompt(int vendorIndex, int questionIndex)
     {
         return HasBackendOffer(vendorIndex)
             ? sessionOffersByIndex[vendorIndex].questions[questionIndex].prompt_en
-            : offers[vendorIndex].QuestionsFor(selectedDifficulty)[questionIndex].Prompt;
+            : offers[vendorIndex].QuestionsFor(StallDifficulty(vendorIndex))[questionIndex].Prompt;
     }
 
     private QuestionSkill GetQuestionSkill(int vendorIndex, int questionIndex)
     {
         return HasBackendOffer(vendorIndex)
             ? ParseQuestionSkill(sessionOffersByIndex[vendorIndex].questions[questionIndex].skill)
-            : offers[vendorIndex].QuestionsFor(selectedDifficulty)[questionIndex].Skill;
+            : offers[vendorIndex].QuestionsFor(StallDifficulty(vendorIndex))[questionIndex].Skill;
     }
 
     private static QuestionSkill ParseQuestionSkill(string skill)
@@ -2630,22 +2697,100 @@ public sealed class VoucherAdventureController : MonoBehaviour
         };
     }
 
-    private void ShowEnglishHelp()
+    private void ShowWrongAnswerFeedback(string misconception)
     {
-        if (activeVendorIndex < 0 || selectedDifficulty == Difficulty.Hard)
+        TrackPracticeAnswer(false, false);
+        questionHints[activeVendorIndex].Misconception = misconception;
+        UpdateHintCallout();
+        priceFeedback.text = HintCalloutEligible
+            ? "Not quite. Try again. A hint is available."
+            : "Not quite. Try again.";
+        priceFeedback.color = ErrorColor;
+    }
+
+    private void RefreshHints()
+    {
+        HintProgress state = questionHints[activeVendorIndex];
+        int limit = VoucherHints.Limit(StallDifficulty(activeVendorIndex));
+        bool reviewing = state.History.Count > 1;
+        reviewHintsButton.gameObject.SetActive(reviewing);
+        reviewHintsButton.interactable = !state.Saving && !voucherAttemptInProgress;
+        if (reviewing) reviewHintsLabel.SetText($"Review hints  {state.Displayed + 1}/{state.History.Count}");
+        SetCenteredRect((RectTransform)hintButton.transform, new Vector2(reviewing ? -260f : -175f, -275f), new Vector2(250f, 58f));
+        SetCenteredRect((RectTransform)closePriceButton.transform, new Vector2(reviewing ? 275f : 175f, -275f), new Vector2(280f, 58f));
+        hintText.SetText(state.Saving ? "Loading hint..." : state.History.Count > 0 ? state.History[state.Displayed] : string.Empty);
+        hintButtonLabel.SetText($"Hint  {Mathf.Min(state.Level, limit)}/{limit}");
+        hintButton.interactable = !voucherAttemptInProgress && !state.Saving && state.Level < limit;
+        checkPriceButton.interactable = !voucherAttemptInProgress && !state.Saving;
+        UpdateHintCallout();
+    }
+
+    private void ReviewPreviousHint()
+    {
+        if (activeVendorIndex < 0) return;
+        var state = questionHints[activeVendorIndex];
+        if (state.Saving || state.History.Count < 2) return;
+        state.Displayed = (state.Displayed + 1) % state.History.Count;
+        RefreshHints();
+    }
+
+    private void RevealHint()
+    {
+        int vendor = activeVendorIndex;
+        if (vendor < 0 || solvedOffers[vendor] || voucherAttemptInProgress) return;
+        HintProgress state = questionHints[vendor];
+        if (state.Saving || state.Level >= VoucherHints.Limit(StallDifficulty(activeVendorIndex))) return;
+
+        int step = offerQuestionSteps[vendor];
+        int level = state.Level + 1;
+        VoucherOfferInstance offer = HasBackendOffer(vendor) ? sessionOffersByIndex[vendor] : null;
+        string text = VoucherHints.Text(offer?.offer_id ?? VoucherOfferIds[vendor], StallDifficulty(vendor),
+            GetQuestionSkill(vendor, step), level, CurrentBasePrice(vendor), offer?.parameters,
+            GetQuestionPrompt(vendor, step), state.Misconception);
+        void Reveal()
         {
-            return;
+            if (questionHints[vendor] != state) return;
+            state.Level = level;
+            state.History.Add(text);
+            state.Displayed = state.History.Count - 1;
+            state.Misconception = null;
+            state.Pending = null;
+            state.Saving = false;
+            hintedVendors[vendor] = true;
+            if (activeVendorIndex == vendor) RefreshHints();
         }
 
-        bool firstUse = !englishHelpUsed[activeVendorIndex];
-        englishHelpUsed[activeVendorIndex] = true;
-        if (firstUse)
+        if (!usingVoucherBackendSession || !supportsHintEvents)
         {
-            SendVoucherEvent("ENGLISH_SUPPORT_USED", activeVendorIndex);
+            Reveal();
+            return;
         }
-        priceFeedback.text = offers[activeVendorIndex].CalculationHint;
-        priceFeedback.color = TextColor;
+        if (offer == null || APIManager.Instance == null)
+        {
+            priceFeedback.text = "Offer data is unavailable. Reopen this stall to retry.";
+            return;
+        }
+        state.Pending ??= CreateVoucherEvent("HINT_REVEALED", vendor, null);
+        state.Pending.metadata.question_instance_id = offer.questions[step].question_instance_id;
+        state.Pending.metadata.hint_level = level;
+        state.Saving = true;
+        RefreshHints();
+        APIManager.Instance.RecordVoucherEvent(voucherSessionId, state.Pending, result => Reveal(), error =>
+        {
+            state.Saving = false;
+            if (activeVendorIndex != vendor || questionHints[vendor] != state) return;
+            priceFeedback.text = "Hint could not be loaded. Select Hint to retry.";
+            priceFeedback.color = ErrorColor;
+            RefreshHints();
+        });
     }
+
+    private static string LocalPriceMisconception(int index) => VoucherOfferIds[index] switch
+    {
+        "pepper_bun" => "SECOND_ITEM_ONLY",
+        "tube_rice_pudding" => "FREE_ITEM_MEANS_TOTAL_IS_ZERO",
+        _ => "DISCOUNT_AMOUNT_AS_FINAL_PRICE"
+    };
 
     private void MarkQuestionCompleted(int vendorIndex, QuestionSkill skill, bool firstTry)
     {
@@ -2674,27 +2819,6 @@ public sealed class VoucherAdventureController : MonoBehaviour
             QuestionSkill.PriceCalculation => "Price calculation",
             _ => "Transfer challenge"
         };
-    }
-
-    private string BuildWrongAnswerFeedback(OfferQuestion question, int enteredPrice, int attempts)
-    {
-        if (selectedDifficulty == Difficulty.Hard)
-        {
-            return "Not quite. Try again.";
-        }
-
-        if (enteredPrice == question.CommonWrongPrice
-            && !string.IsNullOrWhiteSpace(question.MisconceptionFeedback))
-        {
-            return $"Not quite. {question.MisconceptionFeedback}";
-        }
-
-        if (selectedDifficulty == Difficulty.Medium || attempts == 1)
-        {
-            return $"Not quite. {question.CalculationHint}";
-        }
-
-        return $"Try this setup: {question.FormulaHint}";
     }
 
     private bool TryGetEnteredPrice(out int cents)
@@ -2797,11 +2921,12 @@ public sealed class VoucherAdventureController : MonoBehaviour
 
     private void CloseDialogue()
     {
-        if (!vendorFlowActive)
+        if (!vendorFlowActive || voucherAttemptInProgress)
         {
             return;
         }
 
+        HidePracticeNudges();
         vendorFlowActive = false;
         vendorConversationToken++;
         usingBackendDialogue = false;
@@ -2825,13 +2950,18 @@ public sealed class VoucherAdventureController : MonoBehaviour
     {
         voucherText.text = $"Voucher {Money(VoucherValue)}    Spent {Money(spent)}    Remaining {Money(VoucherValue - spent)}";
         ProgressSummary progress = GetProgress();
-        taskText.text = selectedDifficulty == Difficulty.Hard
-            ? $"Meaning {progress.RuleChecks}/{offers.Length}    Price {progress.PriceChecks}/{offers.Length}    Transfer {progress.TransferChecks}/{offers.Length}"
+        practiceButton.gameObject.SetActive(practice != null);
+        taskText.text = HardStallCount > 0
+            ? $"Meaning {progress.RuleChecks}/{offers.Length}    Price {progress.PriceChecks}/{offers.Length}    Transfer {progress.TransferChecks}/{HardStallCount}"
             : $"Meaning {progress.RuleChecks}/{offers.Length}    Price {progress.PriceChecks}/{offers.Length}";
+        if (practice?.supports_unfinished == true && progress.Solved < offers.Length)
+            taskText.text += $"    Practice: {DefaultPracticeDifficulty}";
+        else if (practice != null && CountStalls(null) > 0)
+            taskText.text += $"    New stalls: {DefaultPracticeDifficulty}";
         RefreshOfferDetails();
         RefreshPurchasedItems();
 
-        timerText.gameObject.SetActive(selectedDifficulty == Difficulty.Hard);
+        timerText.gameObject.SetActive(SpeedEligible);
         if (selectedDifficulty == Difficulty.Hard)
         {
             timerText.text = speedBonusAvailable
@@ -2946,13 +3076,10 @@ public sealed class VoucherAdventureController : MonoBehaviour
             bool solved = solvedOffers[i];
             detailStatusTexts[i].text = quantities[i] > 0
                 ? "IN BASKET"
-                : solved ? "SOLVED" : discovered ? "HEARD" : "NOT VISITED";
+                : solved ? "SOLVED" : discovered ? "HEARD"
+                : string.IsNullOrEmpty(LockedDifficulty(i)) ? "NOT VISITED" : "STARTED";
             detailOriginalTexts[i].text = discovered ? Money(CurrentBasePrice(i)) : "—";
-            detailOfferTexts[i].text = solved
-                ? CurrentEnglishOfferLabel(i)
-                : discovered && selectedDifficulty != Difficulty.Hard
-                    ? CurrentHanOfferLabel(i)
-                    : "—";
+            detailOfferTexts[i].text = solved ? CurrentEnglishOfferLabel(i) : "—";
             detailUnitTexts[i].text = solved
                 ? Money(CurrentUnitPrice(i))
                 : "—";
@@ -2975,8 +3102,8 @@ public sealed class VoucherAdventureController : MonoBehaviour
             resultMessage.text =
                 $"Offer meanings: {progress.RuleChecks} / {offers.Length}\n" +
                 $"Price calculations: {progress.PriceChecks} / {offers.Length}\n" +
-                (selectedDifficulty == Difficulty.Hard
-                    ? $"Transfer challenges: {progress.TransferChecks} / {offers.Length}\n"
+                (HardStallCount > 0
+                    ? $"Transfer challenges: {progress.TransferChecks} / {HardStallCount}\n"
                     : string.Empty) +
                 $"\nComplete the remaining checks at {offers.Length - progress.Solved} vendor(s). " +
                 "Basket choices are optional learning bonuses.";
@@ -3050,14 +3177,16 @@ public sealed class VoucherAdventureController : MonoBehaviour
         voucherSessionId = string.Empty;
         VoucherLearningResult learning = result.learning ?? new VoucherLearningResult();
         VoucherShoppingResult shopping = result.shopping ?? new VoucherShoppingResult();
+        int hintsUsed = supportsHintEvents ? learning.hint_vendor_count : GetProgress().HintedVendors;
+        int transferRequired = practice == null ? HardStallCount : learning.transfer_required;
         string learningSummary =
             "LEARNING\n" +
             $"Offer meaning: {learning.rule_completed}/{offers.Length}  •  first try {learning.rule_first_try}/{offers.Length}\n" +
             $"Price calculation: {learning.price_completed}/{offers.Length}  •  first try {learning.price_first_try}/{offers.Length}\n" +
-            (selectedDifficulty == Difficulty.Hard
-                ? $"Transfer: {learning.transfer_completed}/{offers.Length}  •  first try {learning.transfer_first_try}/{offers.Length}\n"
+            (transferRequired > 0
+                ? $"Transfer: {learning.transfer_completed}/{transferRequired}  •  first try {learning.transfer_first_try}/{transferRequired}\n"
                 : string.Empty) +
-            $"English support used: {learning.english_support_vendor_count} vendor(s)";
+            $"Hints used: {hintsUsed} vendor(s)";
         string shoppingSummary =
             "SHOPPING\n" +
             $"Spent: {Money(shopping.spent_cents)} / {Money(VoucherValue)}\n" +
@@ -3067,7 +3196,7 @@ public sealed class VoucherAdventureController : MonoBehaviour
                 ? $"Offer Explorer bonus: {(shopping.vendor_target_completed ? "Completed" : "Not completed")}"
                 : "Offer Explorer: Optional") +
             (selectedDifficulty == Difficulty.Hard
-                ? $"\nSpeed bonus: {(shopping.speed_bonus_completed ? "Completed" : "Missed")}"
+                ? $"\nSpeed bonus: {(!SpeedEligible ? "Forfeited after difficulty change" : shopping.speed_bonus_completed ? "Completed" : "Missed")}"
                 : string.Empty);
 
         resultTitle.text = "Learning Complete!";
@@ -3185,7 +3314,7 @@ public sealed class VoucherAdventureController : MonoBehaviour
             (selectedDifficulty == Difficulty.Hard
                 ? $"Transfer: {progress.TransferChecks}/{offers.Length}  •  first try {progress.TransferFirstTry}/{offers.Length}\n"
                 : string.Empty) +
-            $"English support used: {progress.EnglishHelpUsed} vendor(s)";
+            $"Hints used: {progress.HintedVendors} vendor(s)";
         string shoppingSummary =
             "SHOPPING\n" +
             $"Spent: {Money(spent)} / {Money(VoucherValue)}\n" +
@@ -3236,7 +3365,7 @@ public sealed class VoucherAdventureController : MonoBehaviour
             if (ruleFirstTryCorrect[i]) progress.RuleFirstTry++;
             if (priceFirstTryCorrect[i]) progress.PriceFirstTry++;
             if (transferFirstTryCorrect[i]) progress.TransferFirstTry++;
-            if (englishHelpUsed[i]) progress.EnglishHelpUsed++;
+            if (hintedVendors[i]) progress.HintedVendors++;
         }
 
         return progress;
