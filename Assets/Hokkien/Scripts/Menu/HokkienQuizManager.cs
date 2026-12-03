@@ -16,6 +16,11 @@ public class HokkienQuizManager : MonoBehaviour
     [Header("Choice Audio Buttons")]
     [Tooltip("Created automatically beside each answer button when left empty.")]
     public Button[] choiceAudioButtons;
+    [Tooltip("Size of each choice's audio button relative to the quiz dialog's speaker button.")]
+    public float choiceAudioButtonScale = 2f;
+    [Tooltip("Width of each answer button as a share of the options panel; the audio button sits to its left and the pair is centred.")]
+    [Range(0.5f, 1f)]
+    public float choiceWidthFraction = 0.85f;
 
     [Header("Explanation Card")]
     public GameObject explanationCardPanel;
@@ -92,6 +97,7 @@ public class HokkienQuizManager : MonoBehaviour
         }
 
         EnsureChoiceAudioButtons();
+        LayoutChoiceRows();
         FindExitQuizButton();
         FitExplanationTextToCard();
 
@@ -320,11 +326,12 @@ public class HokkienQuizManager : MonoBehaviour
                 typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
             audioObject.transform.SetParent(answerButtons[i].transform, false);
 
+            // Left of the answer button: pinned to its left edge, pivot on the right.
             RectTransform rect = audioObject.GetComponent<RectTransform>();
-            rect.anchorMin = new Vector2(1f, 0.5f);
-            rect.anchorMax = new Vector2(1f, 0.5f);
-            rect.pivot = new Vector2(0f, 0.5f);
-            rect.anchoredPosition = new Vector2(8f, 0f);
+            rect.anchorMin = new Vector2(0f, 0.5f);
+            rect.anchorMax = new Vector2(0f, 0.5f);
+            rect.pivot = new Vector2(1f, 0.5f);
+            rect.anchoredPosition = new Vector2(-ChoiceAudioGap, 0f);
 
             Image image = audioObject.GetComponent<Image>();
             Button button = audioObject.GetComponent<Button>();
@@ -338,6 +345,59 @@ public class HokkienQuizManager : MonoBehaviour
             else
                 ApplyTextAudioButtonStyle(image, rect);
         }
+
+        // Scale (not size) so the icon grows with the button; the pivot is on the
+        // right, so it grows away from the answer button.
+        foreach (Button audioButton in choiceAudioButtons)
+        {
+            if (audioButton != null)
+                audioButton.transform.localScale = Vector3.one * choiceAudioButtonScale;
+        }
+    }
+
+    private const float ChoiceAudioGap = 8f;
+    private bool choiceRowsLaidOut;
+
+    // Each row is [audio button][answer button], centred in the options panel.
+    // The answer buttons get a fixed share of the panel's width (they used to fill
+    // it), and a left padding as wide as the audio button shifts them right by half
+    // of it, so the pair as a whole sits in the middle.
+    private void LayoutChoiceRows()
+    {
+        if (choiceRowsLaidOut || answerButtons == null || answerButtons.Length == 0 || answerButtons[0] == null)
+            return;
+
+        RectTransform panel = answerButtons[0].transform.parent as RectTransform;
+        if (panel == null)
+            return;
+
+        float audioWidth = 0f;
+        foreach (Button audioButton in choiceAudioButtons ?? new Button[0])
+        {
+            if (audioButton == null)
+                continue;
+            RectTransform audioRect = (RectTransform)audioButton.transform;
+            audioWidth = Mathf.Max(audioWidth, audioRect.rect.width * audioRect.localScale.x);
+        }
+        float reserved = audioWidth > 0f ? audioWidth + ChoiceAudioGap : 0f;
+
+        HorizontalOrVerticalLayoutGroup layout = panel.GetComponent<HorizontalOrVerticalLayoutGroup>();
+        if (layout != null)
+        {
+            layout.childControlWidth = false;
+            layout.childAlignment = TextAnchor.UpperCenter;
+            layout.padding.left += Mathf.RoundToInt(reserved);
+        }
+
+        float width = Mathf.Min(panel.rect.width * choiceWidthFraction, panel.rect.width - reserved);
+        foreach (Button answer in answerButtons)
+        {
+            if (answer != null)
+                ((RectTransform)answer.transform).SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
+        }
+
+        LayoutRebuilder.MarkLayoutForRebuild(panel);
+        choiceRowsLaidOut = true;
     }
 
     private Button FindQuizSpeakerButton()
