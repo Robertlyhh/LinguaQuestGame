@@ -9,6 +9,12 @@ public class frogMove : MonoBehaviour
     private Vector2 moveInput;
     private Animator animator;
     private bool movementPaused;
+    
+    [Header("Enter game tutorial")]
+    private bool hasPressedLeft;
+    private bool hasPressedRight;
+    private bool hasPressedUp;
+    private bool hasPressedDown;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -42,6 +48,21 @@ public class frogMove : MonoBehaviour
         {
             animator.SetFloat("InputX", moveInput.x);
             animator.SetFloat("InputY", moveInput.y);
+
+            if (moveInput.x < 0) hasPressedLeft = true;
+            if (moveInput.x > 0) hasPressedRight = true;
+            if (moveInput.y > 0) hasPressedUp = true;
+            if (moveInput.y < 0) hasPressedDown = true;
+
+            if (hasPressedLeft && hasPressedRight)
+            {
+                TutorialStepSequence.Instance?.CompleteStep("MoveHorizontal");
+            }
+
+            if (hasPressedUp && hasPressedDown)
+            {
+                TutorialStepSequence.Instance?.CompleteStep("MoveVertical");
+            }
         }
         else
         {

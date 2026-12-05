@@ -13,11 +13,36 @@ public class TutorialPageController : MonoBehaviour
     public bool onlyShowCloseButtonOnLastPage;
     public GameObject closeButton;
 
+    [Tooltip("If set, the close button stays hidden until this tutorial sequence finishes (e.g. the Hokkien0 entry walkthrough).")]
+    public TutorialStepSequence requiredTutorialSequence;
+
     private int currentPage;
+    private bool tutorialSequenceCleared;
 
     private void OnEnable()
     {
+        tutorialSequenceCleared = requiredTutorialSequence == null || requiredTutorialSequence.SequenceComplete;
+
+        if (requiredTutorialSequence != null)
+        {
+            requiredTutorialSequence.onSequenceComplete.AddListener(HandleTutorialSequenceComplete);
+        }
+
         ShowPage(0);
+    }
+
+    private void OnDisable()
+    {
+        if (requiredTutorialSequence != null)
+        {
+            requiredTutorialSequence.onSequenceComplete.RemoveListener(HandleTutorialSequenceComplete);
+        }
+    }
+
+    private void HandleTutorialSequenceComplete()
+    {
+        tutorialSequenceCleared = true;
+        RefreshCloseButtonVisibility();
     }
 
     public void NextPage()
@@ -59,9 +84,19 @@ public class TutorialPageController : MonoBehaviour
             pageIndicatorText.text = $"{currentPage + 1}/{pages.Length}";
         }
 
-        if (onlyShowCloseButtonOnLastPage && closeButton != null)
+        RefreshCloseButtonVisibility();
+    }
+
+    private void RefreshCloseButtonVisibility()
+    {
+        if (closeButton == null)
         {
-            closeButton.SetActive(currentPage == pages.Length - 1);
+            return;
         }
+
+        bool pageAllows = !onlyShowCloseButtonOnLastPage
+            || (pages != null && pages.Length > 0 && currentPage == pages.Length - 1);
+
+        closeButton.SetActive(pageAllows && tutorialSequenceCleared);
     }
 }

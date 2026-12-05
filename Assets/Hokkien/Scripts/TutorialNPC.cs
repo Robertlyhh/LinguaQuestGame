@@ -83,8 +83,10 @@ public class TutorialNPC : MonoBehaviour
         if (!HokkienInteractionState.TryEnter(HokkienInteractionMode.Dialogue, this)) return;
 
         activeConversation = this;
-        isTalking = true; 
+        isTalking = true;
         currentLine = 0; // Always start at the first sentence
+
+        TutorialStepSequence.Instance?.CompleteStep("PressE");
         
         if (interactionPrompt != null) interactionPrompt.SetActive(false);
         if (arrowContainer != null) Destroy(arrowContainer); // Get rid of the arrow

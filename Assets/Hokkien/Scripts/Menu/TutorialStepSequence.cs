@@ -1,0 +1,127 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.Events;
+
+public class TutorialStepSequence : MonoBehaviour
+{
+    [System.Serializable]
+    public class TutorialStep
+    {
+        public string id;
+        [TextArea(2, 4)]
+        public string hintText;
+        public GameObject highlightTarget;
+    }
+
+    public static TutorialStepSequence Instance { get; private set; }
+
+    public TutorialStep[] steps;
+    public GameObject hintBannerRoot;
+    public TMP_Text hintBannerText;
+
+    [Tooltip("Unique PlayerPrefs key for this sequence, e.g. \"TutorialGate_TutorialScene\".")]
+    public string completionPrefsKey;
+
+    public UnityEvent onSequenceComplete;
+
+    public bool SequenceComplete => sequenceDone;
+
+    private int currentIndex = -1;
+    private bool sequenceDone;
+
+    private void OnEnable()
+    {
+        Instance = this;
+        HokkienInteractionState.ModeChanged += RefreshHintVisibility;
+
+        sequenceDone = !string.IsNullOrEmpty(completionPrefsKey)
+            && PlayerPrefs.GetInt(completionPrefsKey, 0) == 1;
+
+        if (sequenceDone)
+        {
+            if (hintBannerRoot != null) hintBannerRoot.SetActive(false);
+            return;
+        }
+
+        ShowStep(0);
+    }
+
+    private void OnDisable()
+    {
+        HokkienInteractionState.ModeChanged -= RefreshHintVisibility;
+        if (Instance == this) Instance = null;
+    }
+
+    public void CompleteStep(string id)
+    {
+        if (sequenceDone || steps == null || currentIndex < 0 || currentIndex >= steps.Length)
+        {
+            return;
+        }
+
+        if (steps[currentIndex].id != id)
+        {
+            return;
+        }
+
+        if (steps[currentIndex].highlightTarget != null)
+        {
+            steps[currentIndex].highlightTarget.SetActive(false);
+        }
+
+        ShowStep(currentIndex + 1);
+    }
+
+    private void ShowStep(int index)
+    {
+        currentIndex = index;
+
+        if (steps == null || index >= steps.Length)
+        {
+            Finish();
+            return;
+        }
+
+        TutorialStep step = steps[index];
+        if (hintBannerText != null)
+        {
+            hintBannerText.text = step.hintText;
+        }
+
+        if (step.highlightTarget != null)
+        {
+            step.highlightTarget.SetActive(true);
+        }
+
+        RefreshHintVisibility();
+    }
+
+    private void Finish()
+    {
+        sequenceDone = true;
+        currentIndex = -1;
+
+        if (hintBannerRoot != null)
+        {
+            hintBannerRoot.SetActive(false);
+        }
+
+        if (!string.IsNullOrEmpty(completionPrefsKey))
+        {
+            PlayerPrefs.SetInt(completionPrefsKey, 1);
+        }
+
+        onSequenceComplete?.Invoke();
+    }
+
+    private void RefreshHintVisibility()
+    {
+        if (hintBannerRoot == null || sequenceDone)
+        {
+            return;
+        }
+
+        bool hideForDialogue = HokkienInteractionState.CurrentMode == HokkienInteractionMode.Dialogue;
+        hintBannerRoot.SetActive(!hideForDialogue);
+    }
+}

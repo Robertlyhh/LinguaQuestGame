@@ -365,6 +365,8 @@ public class HokkienQuizLauncher : MonoBehaviour
 
     private void CompleteQuizAndNavigate(HokkienQuizLevelData activeLevel)
     {
+        TutorialStepSequence.Instance?.CompleteStep("Quiz");
+
         quizRunToken++;
         quizManager.SetExitHandler(null);
         PausePlayer(false);

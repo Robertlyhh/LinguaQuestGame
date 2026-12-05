@@ -117,6 +117,8 @@ public class WordHoverHandler : MonoBehaviour, IPointerClickHandler
                 if (wordTooltip != null)
                     wordTooltip.ShowTooltip(kwData.word, romanized, kwData.context, wordPosition);
 
+                TutorialStepSequence.Instance?.CompleteStep("WordClick");
+
                 /* if (audioHandler != null)
                 {
                     UnityEngine.Debug.Log("[WordHoverHandler] Skipping audio for now...");
