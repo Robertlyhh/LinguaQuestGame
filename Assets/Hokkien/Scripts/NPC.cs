@@ -625,34 +625,19 @@ public class NPC : MonoBehaviour, IInteractable
         if (currentNode.options != null && currentNode.options.Length > 0)
         {
             ShowOptions();
+            return;
         }
-        else if (currentNode.next_nodes == null || currentNode.next_nodes.Length == 0)
-        {
-            if (continueButton != null)
-            {
-                continueButton.gameObject.SetActive(true);
-                continueButton.onClick.RemoveAllListeners();
-                continueButton.onClick.AddListener(EndDialogue);
-            }
-        }
-        else if (currentNode.next_nodes != null && currentNode.next_nodes.Length == 1)
-        {
-            if (continueButton != null)
-            {
-                continueButton.gameObject.SetActive(true);
-                continueButton.onClick.RemoveAllListeners();
-                continueButton.onClick.AddListener(() => AdvanceDialogue(currentNode.next_nodes[0]));
-            }
-        }
+
+        if (continueButton == null)
+            return;
+
+        continueButton.gameObject.SetActive(true);
+        continueButton.onClick.RemoveAllListeners();
+        if (currentNode.next_nodes?.Length == 1)
+            continueButton.onClick.AddListener(() => AdvanceDialogue(currentNode.next_nodes[0]));
         else
-        {
-            if (continueButton != null)
-            {
-                continueButton.gameObject.SetActive(true);
-                continueButton.onClick.RemoveAllListeners();
-                continueButton.onClick.AddListener(() => EndDialogue());
-            }
-        }
+            continueButton.onClick.AddListener(EndDialogue);
+        HokkienChoiceNavigation.Show(continueButton);
     }
 
     private void SkipTyping()
@@ -677,6 +662,7 @@ public class NPC : MonoBehaviour, IInteractable
 
     private void ShowOptions()
     {
+        var buttons = new List<Button>(currentNode.options.Length);
         foreach (var opt in currentNode.options)
         {
             var btnObj = Instantiate(optionButtonPrefab, optionsContainer);
@@ -684,9 +670,12 @@ public class NPC : MonoBehaviour, IInteractable
             label.SetText(BuildOptionText(opt));
             if (!string.IsNullOrWhiteSpace(opt.option_id))
                 optionTextLabels[opt.option_id] = label;
-            btnObj.GetComponent<Button>().onClick.AddListener(() => OnOptionPicked(opt));
+            Button button = btnObj.GetComponent<Button>();
+            button.onClick.AddListener(() => OnOptionPicked(opt));
+            buttons.Add(button);
         }
 
+        HokkienChoiceNavigation.Show(buttons.ToArray());
         if (translationImporter != null)
             StartCoroutine(GenerateMissingOptionContent(currentNode.options, conversationToken));
     }
@@ -854,6 +843,7 @@ public class NPC : MonoBehaviour, IInteractable
             continueButton.gameObject.SetActive(true);
             continueButton.onClick.RemoveAllListeners();
             continueButton.onClick.AddListener(EndDialogue);
+            HokkienChoiceNavigation.Show(continueButton);
         }
     }
 

@@ -1453,6 +1453,7 @@ public sealed partial class VoucherAdventureController : MonoBehaviour
         standardContinueButton.onClick.RemoveAllListeners();
         standardContinueButton.onClick.AddListener(() => retry?.Invoke());
         standardContinueButton.gameObject.SetActive(true);
+        HokkienChoiceNavigation.Show(standardContinueButton);
     }
 
     private void ShowBackendDialogueNode(DialogueResponseData node, int token)
@@ -1476,6 +1477,7 @@ public sealed partial class VoucherAdventureController : MonoBehaviour
 
         standardContinueButton.onClick.RemoveAllListeners();
         standardContinueButton.gameObject.SetActive(true);
+        HokkienChoiceNavigation.Show(standardContinueButton);
         if (node.next_nodes != null && node.next_nodes.Length == 1
             && !string.IsNullOrWhiteSpace(node.next_nodes[0]))
         {
@@ -1519,6 +1521,7 @@ public sealed partial class VoucherAdventureController : MonoBehaviour
         }
 
         standardOptionsContainer.gameObject.SetActive(true);
+        var buttons = new List<Button>(options.Length);
         foreach (DialogueOption option in options)
         {
             if (option == null)
@@ -1539,7 +1542,9 @@ public sealed partial class VoucherAdventureController : MonoBehaviour
             button.onClick.RemoveAllListeners();
             DialogueOption selectedOption = option;
             button.onClick.AddListener(() => SelectBackendOption(selectedOption, token));
+            buttons.Add(button);
         }
+        HokkienChoiceNavigation.Show(buttons.ToArray());
     }
 
     private void SelectBackendOption(DialogueOption option, int token)
@@ -2236,6 +2241,7 @@ public sealed partial class VoucherAdventureController : MonoBehaviour
         standardContinueButton.onClick.RemoveAllListeners();
         standardContinueButton.onClick.AddListener(AdvanceConversation);
         standardContinueButton.gameObject.SetActive(true);
+        HokkienChoiceNavigation.Show(standardContinueButton);
     }
 
     private void AdvanceConversation()

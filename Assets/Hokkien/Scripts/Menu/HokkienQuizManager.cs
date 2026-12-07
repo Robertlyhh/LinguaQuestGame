@@ -235,6 +235,7 @@ public class HokkienQuizManager : MonoBehaviour
                     choiceAudioButtons[i].gameObject.SetActive(false);
             }
         }
+        HokkienChoiceNavigation.Show(answerButtons);
     }
 
     private IEnumerator EnsureQuestionContent(MultipleChoiceQuestion currentQuestion, int displayToken)
@@ -572,6 +573,7 @@ public class HokkienQuizManager : MonoBehaviour
         if (explanationCardPanel != null)
         {
             explanationCardPanel.SetActive(true);
+            HokkienChoiceNavigation.Show(explanationCloseButton);
         }
 
         if (explanationTitleText != null)
@@ -654,6 +656,7 @@ public class HokkienQuizManager : MonoBehaviour
         SetAnswerButtonsVisible(false);
 
         recapPanel.SetActive(true);
+        HokkienChoiceNavigation.Show(recapCloseButton);
 
         if (recapText != null)
         {

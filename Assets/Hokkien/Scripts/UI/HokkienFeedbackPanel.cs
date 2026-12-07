@@ -196,6 +196,7 @@ public sealed class HokkienFeedbackPanel : MonoBehaviour
         }
 
         feedbackRoot.SetActive(true);
+        HokkienChoiceNavigation.Show(primaryButton, secondaryButton, reviewButton);
         feedbackCanvasGroup.alpha = 0f;
         cardRect.localScale = Vector3.one * 0.88f;
 
@@ -473,7 +474,7 @@ public sealed class HokkienFeedbackPanel : MonoBehaviour
         colors.normalColor = ButtonColor;
         colors.highlightedColor = ButtonHoverColor;
         colors.pressedColor = ButtonPressedColor;
-        colors.selectedColor = ButtonColor;
+        colors.selectedColor = ButtonPressedColor;
         colors.disabledColor = ButtonDisabledColor;
         button.colors = colors;
         button.onClick.AddListener(onClick);
