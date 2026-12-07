@@ -79,6 +79,18 @@ public class NPC : MonoBehaviour, IInteractable
         StartCoroutine(PrewarmDialogue());
     }
 
+    private void Update()
+    {
+        if (!conversationActive || !dialoguePanel.activeInHierarchy ||
+            !HokkienInteractionState.DialogueAdvancePressed(this))
+            return;
+
+        if (isTyping)
+            SkipTyping();
+        else if (continueButton != null && continueButton.isActiveAndEnabled && continueButton.IsInteractable())
+            continueButton.onClick.Invoke();
+    }
+
     private void Awake()
     {
         panelCanvasGroup = dialoguePanel.GetComponent<CanvasGroup>();
@@ -249,6 +261,10 @@ public class NPC : MonoBehaviour, IInteractable
 
         if (!APIManager.Instance.HasDialogueNodeCached(nodeId))
             dialogueText.SetText("...");
+
+        // A cached response can show the next button synchronously.
+        if (continueButton != null)
+            continueButton.gameObject.SetActive(false);
 
         translationMode = TranslationMode.Original;
 
@@ -899,6 +915,7 @@ public class NPC : MonoBehaviour, IInteractable
         }
 
         if (typingRoutine != null) StopCoroutine(typingRoutine);
+        isTyping = false;
         ClearOptions();
         StopAudio();
         SetPlayerMovementPaused(false);

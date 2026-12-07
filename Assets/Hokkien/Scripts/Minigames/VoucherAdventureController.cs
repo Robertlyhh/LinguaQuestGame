@@ -255,6 +255,7 @@ public sealed partial class VoucherAdventureController : MonoBehaviour
     private Image standardPortrait;
     private CanvasGroup standardDialogueCanvasGroup;
     private Button standardContinueButton;
+    private bool spaceContinuesDialogue;
     private Button standardCloseButton;
     private Button standardLanguageButton;
     private Button standardAudioButton;
@@ -511,6 +512,13 @@ public sealed partial class VoucherAdventureController : MonoBehaviour
             return;
         }
 
+        if (vendorFlowActive && spaceContinuesDialogue && !PracticePanelOpen && !leaveConfirmRoot.activeSelf
+            && standardContinueButton.isActiveAndEnabled && standardContinueButton.IsInteractable()
+            && HokkienInteractionState.DialogueAdvancePressed(this))
+        {
+            standardContinueButton.onClick.Invoke();
+        }
+
         if (!gameActive || selectedDifficulty != Difficulty.Hard || resultRoot.activeSelf || !speedBonusAvailable
             || PracticePanelOpen)
         {
@@ -611,9 +619,10 @@ public sealed partial class VoucherAdventureController : MonoBehaviour
 
     private static void EnsureEventSystem()
     {
-        if (EventSystem.current == null)
+        if (FindFirstObjectByType<EventSystem>() == null)
         {
-            new GameObject("Voucher EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
+            new GameObject("Voucher EventSystem", typeof(EventSystem),
+                typeof(UnityEngine.InputSystem.UI.InputSystemUIInputModule));
         }
     }
 
@@ -1393,6 +1402,7 @@ public sealed partial class VoucherAdventureController : MonoBehaviour
             return;
         }
 
+        standardContinueButton.gameObject.SetActive(false);
         System.Action<DialogueResponseData> onSuccess =
             node =>
             {
@@ -1450,6 +1460,7 @@ public sealed partial class VoucherAdventureController : MonoBehaviour
         standardDialogueText.SetText(
             $"Connection issue\n\n{message}\n\nYour current offer and progress have been kept.");
         standardContinueLabel.SetText("Retry");
+        spaceContinuesDialogue = false;
         standardContinueButton.onClick.RemoveAllListeners();
         standardContinueButton.onClick.AddListener(() => retry?.Invoke());
         standardContinueButton.gameObject.SetActive(true);
@@ -1477,6 +1488,7 @@ public sealed partial class VoucherAdventureController : MonoBehaviour
 
         standardContinueButton.onClick.RemoveAllListeners();
         standardContinueButton.gameObject.SetActive(true);
+        spaceContinuesDialogue = true;
         HokkienChoiceNavigation.Show(standardContinueButton);
         if (node.next_nodes != null && node.next_nodes.Length == 1
             && !string.IsNullOrWhiteSpace(node.next_nodes[0]))
@@ -2200,7 +2212,7 @@ public sealed partial class VoucherAdventureController : MonoBehaviour
             ShowStandardDialogueLine(
                 false,
                 reviewText,
-                "View Offer");
+                opensOffer: true);
             return;
         }
 
@@ -2209,15 +2221,12 @@ public sealed partial class VoucherAdventureController : MonoBehaviour
         string displayText = line
             .Replace("You: ", string.Empty)
             .Replace("Vendor: ", string.Empty);
-        string buttonLabel = conversationLineIndex == offer.Conversation.Length - 1
-            ? "View Offer"
-            : "Continue";
-
         ShowStandardDialogueLine(playerSpeaking,
-            solvedOffers[activeVendorIndex] ? displayText : "Listen to the vendor.", buttonLabel);
+            solvedOffers[activeVendorIndex] ? displayText : "Listen to the vendor.",
+            opensOffer: conversationLineIndex == offer.Conversation.Length - 1);
     }
 
-    private void ShowStandardDialogueLine(bool playerSpeaking, string text, string buttonLabel)
+    private void ShowStandardDialogueLine(bool playerSpeaking, string text, bool opensOffer)
     {
         VendorOffer offer = offers[activeVendorIndex];
         StopVoucherDialogueAudio();
@@ -2237,7 +2246,8 @@ public sealed partial class VoucherAdventureController : MonoBehaviour
         }
 
         standardDialogueText.SetText(text);
-        standardContinueLabel.SetText(buttonLabel);
+        standardContinueLabel.SetText(opensOffer ? "View Offer" : "Continue");
+        spaceContinuesDialogue = !opensOffer;
         standardContinueButton.onClick.RemoveAllListeners();
         standardContinueButton.onClick.AddListener(AdvanceConversation);
         standardContinueButton.gameObject.SetActive(true);
