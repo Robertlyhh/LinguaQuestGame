@@ -26,6 +26,9 @@ public class TutorialStepSequence : MonoBehaviour
 
     public bool SequenceComplete => sequenceDone;
 
+    public string CurrentStepId =>
+        (steps != null && currentIndex >= 0 && currentIndex < steps.Length) ? steps[currentIndex].id : null;
+
     private int currentIndex = -1;
     private bool sequenceDone;
 
@@ -94,6 +97,16 @@ public class TutorialStepSequence : MonoBehaviour
         }
 
         RefreshHintVisibility();
+    }
+
+    public void SetHintText(string text)
+    {
+        if (sequenceDone || hintBannerText == null)
+        {
+            return;
+        }
+
+        hintBannerText.text = text;
     }
 
     private void Finish()

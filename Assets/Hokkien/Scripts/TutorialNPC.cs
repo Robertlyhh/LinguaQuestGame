@@ -39,8 +39,8 @@ public class TutorialNPC : MonoBehaviour
 
     void Start()
     {
-        if (interactionPrompt != null) interactionPrompt.SetActive(true); 
-        if (arrowContainer != null) arrowContainer.SetActive(true); 
+        if (interactionPrompt != null) interactionPrompt.SetActive(false);
+        if (arrowContainer != null) arrowContainer.SetActive(true);
         if (dialoguePanel != null) dialoguePanel.SetActive(false);  
     }
 

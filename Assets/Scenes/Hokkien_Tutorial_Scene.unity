@@ -24726,35 +24726,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TutorialStepSequence
   steps:
   - id: MoveHorizontal
-    hintText: Try to press key A/D to move left or right.
+    hintText: Press A or D to move left or right.
     highlightTarget: {fileID: 0}
   - id: MoveVertical
-    hintText: Try to press key W/S to move up or down.
+    hintText: Press W or S to move up or down.
     highlightTarget: {fileID: 0}
   - id: PressE
-    hintText: Get close to the vendor and press E to interact
+    hintText: Walk up to the vendor and press E to start a conversation.
     highlightTarget: {fileID: 0}
   - id: Settings
-    hintText: Click the gear icon on the top right corner to open Settings.
+    hintText: Click the gear icon in the top-right corner to open Settings.
     highlightTarget: {fileID: 0}
   - id: Help
-    hintText: Click the Help button to see how it works
+    hintText: Click the Help button to see how everything works.
     highlightTarget: {fileID: 0}
   - id: TaskList
-    hintText: Open the task list to see your lessons.
-    highlightTarget: {fileID: 0}
-  - id: Scroll
-    hintText: Scroll down to see the full list.
-    highlightTarget: {fileID: 0}
-  - id: Backpack
-    hintText: Open your backpack to see collected items.
+    hintText: Click the task list button to check your current lesson.
     highlightTarget: {fileID: 0}
   - id: Quiz
-    hintText: Start the quiz to complete this lesson
+    hintText: Take the quiz to complete this lesson.
     highlightTarget: {fileID: 0}
   hintBannerRoot: {fileID: 2088387274}
   hintBannerText: {fileID: 1875227675}
-  completionPrefsKey: 
+  completionPrefsKey: TutorialGate_TutorialScene
   onSequenceComplete:
     m_PersistentCalls:
       m_Calls: []
@@ -31241,8 +31235,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0.5}
   m_AnchorMax: {x: 1, y: 0.5}
-  m_AnchoredPosition: {x: -6.710083, y: 0.000015259}
-  m_SizeDelta: {x: -117.7859, y: 150}
+  m_AnchoredPosition: {x: -6.709961, y: 0.000015259}
+  m_SizeDelta: {x: -117.7859, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1886674375
 GameObject:
@@ -37236,8 +37230,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -663}
-  m_SizeDelta: {x: 0, y: 150}
+  m_AnchoredPosition: {x: 0, y: -282}
+  m_SizeDelta: {x: 0, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &2101981507
 GameObject:
