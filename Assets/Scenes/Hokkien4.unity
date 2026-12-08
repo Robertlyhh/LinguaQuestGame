@@ -754,7 +754,6 @@ MonoBehaviour:
   menuController: {fileID: 5512255500240179072}
   playerMovement: {fileID: 1206774575}
   quizManager: {fileID: 888015307}
-  quizOptionsPanel: {fileID: 89447832}
   questionBank: {fileID: 0}
   loadQuizFromBackend: 1
   levelConfigs:
@@ -209706,26 +209705,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 87e4710ef96024b528d61d32a4760504, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HokkienQuizManager
-  quizPanel: {fileID: 1300822590}
-  questionText: {fileID: 662896225}
-  answerButtons:
-  - {fileID: 1364985710}
-  - {fileID: 2092218764}
-  - {fileID: 88875792}
-  - {fileID: 1698891279}
-  answerTexts:
-  - {fileID: 904662674}
-  - {fileID: 29011158}
-  - {fileID: 693901736}
-  - {fileID: 1952318879}
-  choiceAudioButtons: []
-  explanationCardPanel: {fileID: 1485775788}
-  explanationTitleText: {fileID: 1664130144}
-  explanationBodyText: {fileID: 466692440}
-  explanationCloseButton: {fileID: 1789638491}
-  recapPanel: {fileID: 976869029}
-  recapText: {fileID: 95523961}
-  recapCloseButton: {fileID: 1180881933}
+  screenPrefab: {fileID: 5939240454319636716, guid: 75a43900e47a2514ea2310174e07f07d, type: 3}
   audioSource: {fileID: 0}
   correctSound: {fileID: 0}
   wrongSound: {fileID: 0}
@@ -216648,7 +216628,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!225 &1300822591
 CanvasGroup:
   m_ObjectHideFlags: 0

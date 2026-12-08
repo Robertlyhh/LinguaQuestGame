@@ -3066,26 +3066,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 87e4710ef96024b528d61d32a4760504, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HokkienQuizManager
-  quizPanel: {fileID: 443729948}
-  questionText: {fileID: 896648305}
-  answerButtons:
-  - {fileID: 465085260}
-  - {fileID: 2004288636}
-  - {fileID: 1500743744}
-  - {fileID: 1945214615}
-  answerTexts:
-  - {fileID: 465085259}
-  - {fileID: 2004288635}
-  - {fileID: 1500743743}
-  - {fileID: 1945214613}
-  choiceAudioButtons: []
-  explanationCardPanel: {fileID: 2070336515}
-  explanationTitleText: {fileID: 1264647111}
-  explanationBodyText: {fileID: 1685902188}
-  explanationCloseButton: {fileID: 1485359052}
-  recapPanel: {fileID: 1478173957}
-  recapText: {fileID: 2031967445}
-  recapCloseButton: {fileID: 914801336}
+  screenPrefab: {fileID: 5939240454319636716, guid: 75a43900e47a2514ea2310174e07f07d, type: 3}
   audioSource: {fileID: 0}
   correctSound: {fileID: 0}
   wrongSound: {fileID: 0}
@@ -21943,7 +21924,6 @@ MonoBehaviour:
   menuController: {fileID: 5512255500240179072}
   playerMovement: {fileID: 1206774575}
   quizManager: {fileID: 232437502}
-  quizOptionsPanel: {fileID: 932494960}
   questionBank: {fileID: 11400000, guid: 150bea1d0a4ff43d8ba069fcd0b917a6, type: 2}
   loadQuizFromBackend: 1
   levelConfigs:
