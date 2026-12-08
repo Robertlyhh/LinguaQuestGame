@@ -8,6 +8,7 @@ public class VoucherApiError
     public string code;
     public string message;
     public string session_id;
+    public VoucherPracticeState practice;
     public int expected_basket_revision;
     public int expected_attempt_number;
 }
@@ -15,9 +16,45 @@ public class VoucherApiError
 [Serializable]
 public class VoucherSessionCreateRequest
 {
+    public bool practice_settings;
     public string player_id;
     public string difficulty;
     public string content_version;
+}
+
+[Serializable]
+public class VoucherPracticeRequest
+{
+    public string scope;
+    public int expected_affected;
+    public int expected_revision;
+    public string difficulty;
+}
+
+[Serializable]
+public class VoucherPracticeWrapper
+{
+    public VoucherPracticeState data;
+}
+
+[Serializable]
+public class VoucherPracticeState
+{
+    public string default_difficulty;
+    public int revision;
+    public bool speed_bonus_eligible;
+    public bool supports_unfinished;
+    public VoucherStallDifficulty[] stalls;
+}
+
+[Serializable]
+public class VoucherStallDifficulty
+{
+    public string offer_instance_id;
+    public string locked_difficulty;
+    public string vendor_id;
+    public bool completed;
+    public VoucherOfferInstance offer;
 }
 
 [Serializable]
@@ -30,6 +67,8 @@ public class VoucherSessionWrapper
 [Serializable]
 public class VoucherSessionData
 {
+    public VoucherPracticeState practice;
+    public bool supports_hint_events;
     public string session_id;
     public string difficulty;
     public VoucherSessionVendor[] vendors;
@@ -55,10 +94,19 @@ public class VoucherOfferInstance
     public string offer_type;
     public int base_price_cents;
     public int bundle_size;
+    public VoucherOfferParameters parameters;
     public string label_han;
     public string label_en;
     public VoucherQuestionInstance[] questions;
     public VoucherResolvedOffer offer_resolved;
+}
+
+[Serializable]
+public class VoucherOfferParameters
+{
+    public float second_item_rate;
+    public float discount_rate;
+    public int amount_off_cents;
 }
 
 [Serializable]
@@ -69,6 +117,9 @@ public class VoucherQuestionInstance
     public string prompt_en;
     public string answer_unit;
     public int order;
+    public bool completed;
+    public bool first_try_correct;
+    public int attempt_count;
 }
 
 [Serializable]
@@ -180,6 +231,8 @@ public class VoucherEventRequest
 public class VoucherEventMetadata
 {
     public int remaining_ms;
+    public string question_instance_id;
+    public int hint_level;
 }
 
 [Serializable]
@@ -241,6 +294,7 @@ public class VoucherCompletionResult
 [Serializable]
 public class VoucherLearningResult
 {
+    public int transfer_required;
     public int rule_completed;
     public int rule_first_try;
     public int price_completed;
@@ -248,6 +302,7 @@ public class VoucherLearningResult
     public int transfer_completed;
     public int transfer_first_try;
     public int english_support_vendor_count;
+    public int hint_vendor_count;
 }
 
 [Serializable]

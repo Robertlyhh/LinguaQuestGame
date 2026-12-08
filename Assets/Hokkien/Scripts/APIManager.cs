@@ -328,6 +328,25 @@ public class APIManager : MonoBehaviour
             wrapper => onSuccess?.Invoke(wrapper?.data), onError));
     }
 
+    public void ChangeVoucherPractice(string sessionId, string offerInstanceId, VoucherPracticeRequest request,
+        Action<VoucherPracticeState> onSuccess, Action<VoucherApiError> onError)
+    {
+        string url = $"{BaseUrl}/api/v1/voucher-adventure/sessions/{UnityWebRequest.EscapeURL(sessionId)}";
+        bool startingStall = !string.IsNullOrEmpty(offerInstanceId);
+        string path = startingStall ? $"/offers/{UnityWebRequest.EscapeURL(offerInstanceId)}/start" : "/practice";
+        StartCoroutine(VoucherJsonRequest<VoucherPracticeWrapper>(
+            startingStall ? UnityWebRequest.kHttpVerbPOST : UnityWebRequest.kHttpVerbPUT,
+            url + path, request, NewIdempotencyKey(), wrapper => onSuccess?.Invoke(wrapper?.data), onError));
+    }
+
+    public void ReadVoucherSession(string sessionId, Action<VoucherSessionData> onSuccess, Action<VoucherApiError> onError)
+    {
+        StartCoroutine(VoucherJsonRequest<VoucherSessionWrapper>(
+            UnityWebRequest.kHttpVerbGET,
+            $"{BaseUrl}/api/v1/voucher-adventure/sessions/{UnityWebRequest.EscapeURL(sessionId)}",
+            null, null, wrapper => onSuccess?.Invoke(wrapper?.data), onError));
+    }
+
     public void RevealVoucherOffer(string sessionId, string offerInstanceId, VoucherRevealRequest request,
         Action<VoucherOfferInstance> onSuccess, Action<VoucherApiError> onError)
     {
@@ -362,7 +381,7 @@ public class APIManager : MonoBehaviour
         StartCoroutine(VoucherJsonRequest<VoucherEventWrapper>(
             UnityWebRequest.kHttpVerbPOST,
             $"{BaseUrl}/api/v1/voucher-adventure/sessions/{UnityWebRequest.EscapeURL(sessionId)}/events",
-            request, NewIdempotencyKey(), wrapper => onSuccess?.Invoke(wrapper?.data), onError));
+            request, request.event_id, wrapper => onSuccess?.Invoke(wrapper?.data), onError));
     }
 
     public void CompleteVoucherSession(string sessionId, int basketRevision,

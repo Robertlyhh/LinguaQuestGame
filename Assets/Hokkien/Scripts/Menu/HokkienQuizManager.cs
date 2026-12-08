@@ -16,6 +16,11 @@ public class HokkienQuizManager : MonoBehaviour
     [Header("Choice Audio Buttons")]
     [Tooltip("Created automatically beside each answer button when left empty.")]
     public Button[] choiceAudioButtons;
+    [Tooltip("Size of each choice's audio button relative to the quiz dialog's speaker button.")]
+    public float choiceAudioButtonScale = 2f;
+    [Tooltip("Width of each answer button as a share of the options panel; the audio button sits to its left and the pair is centred.")]
+    [Range(0.5f, 1f)]
+    public float choiceWidthFraction = 0.85f;
 
     [Header("Explanation Card")]
     public GameObject explanationCardPanel;
@@ -36,6 +41,8 @@ public class HokkienQuizManager : MonoBehaviour
 
     [Header("Question")]
     public List<MultipleChoiceQuestion> questionsSet;
+    [Tooltip("Show each question's choices in a random order every time a quiz starts.")]
+    public bool shuffleChoices = true;
 
     private Action<bool> onQuizComplete;
     private Action onRecapClosed;
@@ -90,6 +97,7 @@ public class HokkienQuizManager : MonoBehaviour
         }
 
         EnsureChoiceAudioButtons();
+        LayoutChoiceRows();
         FindExitQuizButton();
         FitExplanationTextToCard();
 
@@ -124,7 +132,7 @@ public class HokkienQuizManager : MonoBehaviour
 
     public void LaunchQuestion(List<MultipleChoiceQuestion> questions, Action<bool> onComplete)
     {
-        questionsSet = questions;
+        questionsSet = shuffleChoices ? QuizChoiceShuffler.ShuffleAll(questions) : questions;
         currentQuestionIndex = 0;
         answeredIncorrect = false;
         waitingForCardDismiss = false;
@@ -280,16 +288,20 @@ public class HokkienQuizManager : MonoBehaviour
 
     private static string BuildChoiceText(MultipleChoiceQuestion question, int choiceIndex)
     {
-        string original = question.choices[choiceIndex];
-        bool hasSeparateRomanization = question.choiceHokkienRomanizedTexts != null
-            && choiceIndex < question.choiceHokkienRomanizedTexts.Length
-            && !string.IsNullOrWhiteSpace(question.choiceHokkienRomanizedTexts[choiceIndex])
-            && !string.Equals(original, question.choiceHokkienRomanizedTexts[choiceIndex], StringComparison.Ordinal);
+        return ChoiceLabel(question, choiceIndex);
+    }
 
-        if (!hasSeparateRomanization)
-            return original;
+    // Choices show only their POJ; the Chinese characters are not shown.
+    // A choice with no POJ (e.g. an English choice) shows its original text.
+    private static string ChoiceLabel(MultipleChoiceQuestion question, int choiceIndex)
+    {
+        if (question.choices == null || choiceIndex < 0 || choiceIndex >= question.choices.Length)
+            return string.Empty;
 
-        return $"{original}\n<color=#FFD966>{question.choiceHokkienRomanizedTexts[choiceIndex]}</color>";
+        string poj = question.choiceHokkienRomanizedTexts != null && choiceIndex < question.choiceHokkienRomanizedTexts.Length
+            ? question.choiceHokkienRomanizedTexts[choiceIndex]
+            : null;
+        return string.IsNullOrWhiteSpace(poj) ? question.choices[choiceIndex] : poj;
     }
 
     private void EnsureChoiceAudioButtons()
@@ -314,11 +326,12 @@ public class HokkienQuizManager : MonoBehaviour
                 typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
             audioObject.transform.SetParent(answerButtons[i].transform, false);
 
+            // Left of the answer button: pinned to its left edge, pivot on the right.
             RectTransform rect = audioObject.GetComponent<RectTransform>();
-            rect.anchorMin = new Vector2(1f, 0.5f);
-            rect.anchorMax = new Vector2(1f, 0.5f);
-            rect.pivot = new Vector2(0f, 0.5f);
-            rect.anchoredPosition = new Vector2(8f, 0f);
+            rect.anchorMin = new Vector2(0f, 0.5f);
+            rect.anchorMax = new Vector2(0f, 0.5f);
+            rect.pivot = new Vector2(1f, 0.5f);
+            rect.anchoredPosition = new Vector2(-ChoiceAudioGap, 0f);
 
             Image image = audioObject.GetComponent<Image>();
             Button button = audioObject.GetComponent<Button>();
@@ -332,6 +345,59 @@ public class HokkienQuizManager : MonoBehaviour
             else
                 ApplyTextAudioButtonStyle(image, rect);
         }
+
+        // Scale (not size) so the icon grows with the button; the pivot is on the
+        // right, so it grows away from the answer button.
+        foreach (Button audioButton in choiceAudioButtons)
+        {
+            if (audioButton != null)
+                audioButton.transform.localScale = Vector3.one * choiceAudioButtonScale;
+        }
+    }
+
+    private const float ChoiceAudioGap = 8f;
+    private bool choiceRowsLaidOut;
+
+    // Each row is [audio button][answer button], centred in the options panel.
+    // The answer buttons get a fixed share of the panel's width (they used to fill
+    // it), and a left padding as wide as the audio button shifts them right by half
+    // of it, so the pair as a whole sits in the middle.
+    private void LayoutChoiceRows()
+    {
+        if (choiceRowsLaidOut || answerButtons == null || answerButtons.Length == 0 || answerButtons[0] == null)
+            return;
+
+        RectTransform panel = answerButtons[0].transform.parent as RectTransform;
+        if (panel == null)
+            return;
+
+        float audioWidth = 0f;
+        foreach (Button audioButton in choiceAudioButtons ?? new Button[0])
+        {
+            if (audioButton == null)
+                continue;
+            RectTransform audioRect = (RectTransform)audioButton.transform;
+            audioWidth = Mathf.Max(audioWidth, audioRect.rect.width * audioRect.localScale.x);
+        }
+        float reserved = audioWidth > 0f ? audioWidth + ChoiceAudioGap : 0f;
+
+        HorizontalOrVerticalLayoutGroup layout = panel.GetComponent<HorizontalOrVerticalLayoutGroup>();
+        if (layout != null)
+        {
+            layout.childControlWidth = false;
+            layout.childAlignment = TextAnchor.UpperCenter;
+            layout.padding.left += Mathf.RoundToInt(reserved);
+        }
+
+        float width = Mathf.Min(panel.rect.width * choiceWidthFraction, panel.rect.width - reserved);
+        foreach (Button answer in answerButtons)
+        {
+            if (answer != null)
+                ((RectTransform)answer.transform).SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
+        }
+
+        LayoutRebuilder.MarkLayoutForRebuild(panel);
+        choiceRowsLaidOut = true;
     }
 
     private Button FindQuizSpeakerButton()
@@ -506,12 +572,8 @@ public class HokkienQuizManager : MonoBehaviour
 
         MultipleChoiceQuestion currentQuestion = questionsSet[currentQuestionIndex];
         bool isCorrect = selectedIndex == currentQuestion.correctAnswerIndex;
-        string selectedAnswer = selectedIndex >= 0 && selectedIndex < currentQuestion.choices.Length
-            ? currentQuestion.choices[selectedIndex]
-            : string.Empty;
-        string correctAnswer = currentQuestion.correctAnswerIndex >= 0 && currentQuestion.correctAnswerIndex < currentQuestion.choices.Length
-            ? currentQuestion.choices[currentQuestion.correctAnswerIndex]
-            : string.Empty;
+        string selectedAnswer = ChoiceLabel(currentQuestion, selectedIndex);
+        string correctAnswer = ChoiceLabel(currentQuestion, currentQuestion.correctAnswerIndex);
 
         // UNPACK the string to get the specific explanation for the clicked option
         string specificExplanation = "";
