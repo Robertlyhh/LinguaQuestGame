@@ -22,12 +22,16 @@ public sealed class HokkienQuizScreen : MonoBehaviour
     [SerializeField] private ScrollRect reviewScroll;
     [SerializeField] private Button continueButton;
     [SerializeField] private TMP_Text continueLabel;
+    [Tooltip("Share of the answer list's width that every answer box takes.")]
+    [SerializeField, Range(0.5f, 1f)] private float answerWidthFraction = 0.85f;
 
     private readonly List<HokkienQuizChoiceRow> rows = new();
     private Button[] visibleAnswers = Array.Empty<Button>();
     private Action closeReview;
     private GameObject lastSelection;
     private GameObject suspendedSelection;
+    private RectOffset rowBasePadding;
+    private float laidOutWidth = -1f;
 
     public event Action<int> AnswerSelected;
     public event Action<int> AudioRequested;
@@ -37,6 +41,8 @@ public sealed class HokkienQuizScreen : MonoBehaviour
     {
         exitButton.onClick.AddListener(() => ExitRequested?.Invoke());
         continueButton.onClick.AddListener(() => TryCloseReview());
+        RectOffset template = rowTemplate.GetComponent<HorizontalLayoutGroup>().padding;
+        rowBasePadding = new RectOffset(template.left, template.right, template.top, template.bottom);
     }
 
     public void ShowLoading()
@@ -72,6 +78,7 @@ public sealed class HokkienQuizScreen : MonoBehaviour
             if (i < count)
                 visibleAnswers[i] = rows[i].answer;
         }
+        LayoutAnswerRows();
         ResetScroll(questionScroll);
         if (count > 0)
             ResetScroll(answersScroll);
@@ -84,6 +91,61 @@ public sealed class HokkienQuizScreen : MonoBehaviour
         row.label.text = text;
         row.audioButton.gameObject.SetActive(hasAudio);
         row.audioButton.interactable = audioReady;
+        LayoutAnswerRows();
+    }
+
+    // Each row is [audio button][answer], centred as a pair, and every answer box
+    // is the same share of the list's width instead of filling its row. While a
+    // choice of the question has audio, a row without it is padded on the left by
+    // the audio button's width, so the answer boxes line up; when no choice has
+    // audio the padding is dropped and the boxes sit in the middle.
+    private void LayoutAnswerRows()
+    {
+        RectTransform list = answersScroll.content;
+        laidOutWidth = list.rect.width;
+        float width = laidOutWidth;
+        if (list.TryGetComponent<LayoutGroup>(out var listLayout))
+            width -= listLayout.padding.horizontal;
+
+        bool anyAudio = false;
+        foreach (var row in rows)
+        {
+            if (row.gameObject.activeSelf && row.audioButton.gameObject.activeSelf)
+            {
+                anyAudio = true;
+                break;
+            }
+        }
+
+        foreach (var row in rows)
+        {
+            if (!row.gameObject.activeSelf)
+                continue;
+
+            var rowLayout = row.GetComponent<HorizontalLayoutGroup>();
+            float audioSlot = AudioButtonWidth(row) + rowLayout.spacing;
+
+            int left = rowBasePadding.left;
+            if (anyAudio && !row.audioButton.gameObject.activeSelf)
+                left += Mathf.RoundToInt(audioSlot);
+            if (rowLayout.padding.left != left)
+                rowLayout.padding = new RectOffset(left, rowBasePadding.right, rowBasePadding.top, rowBasePadding.bottom);
+
+            // Before the list has a size the answers keep the prefab's width.
+            if (width <= 0f || !row.answer.TryGetComponent<LayoutElement>(out var answerSize))
+                continue;
+            answerSize.flexibleWidth = 0f;
+            answerSize.preferredWidth = Mathf.Min(width * answerWidthFraction,
+                width - rowBasePadding.horizontal - audioSlot);
+        }
+    }
+
+    // Read from the LayoutElement, which keeps its size while the button is hidden.
+    private static float AudioButtonWidth(HokkienQuizChoiceRow row)
+    {
+        if (row.audioButton.TryGetComponent<LayoutElement>(out var size) && size.preferredWidth > 0f)
+            return size.preferredWidth;
+        return ((RectTransform)row.audioButton.transform).rect.width;
     }
 
     public void ShowReview(string title, string body, string actionLabel, Action onClose)
@@ -149,6 +211,11 @@ public sealed class HokkienQuizScreen : MonoBehaviour
 
     private void LateUpdate()
     {
+        // The answer boxes are sized from the list's width, so size them again when
+        // it changes (window resized, scrollbar shown).
+        if (answersScroll.isActiveAndEnabled && !Mathf.Approximately(answersScroll.content.rect.width, laidOutWidth))
+            LayoutAnswerRows();
+
         // Keep the focused answer visible when navigating a long list by keyboard.
         var selected = EventSystem.current?.currentSelectedGameObject;
         if (selected == lastSelection)
