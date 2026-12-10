@@ -70,8 +70,6 @@ public class NPC : MonoBehaviour, IInteractable
     private TranslationMode translationMode = TranslationMode.Original;
     private AudioClip currentClip;
     private readonly HashSet<string> autoPlayedNodeIds = new HashSet<string>();
-    private readonly Dictionary<string, AudioClip> optionAudioClips = new Dictionary<string, AudioClip>();
-    private readonly Dictionary<string, TMP_Text> optionTextLabels = new Dictionary<string, TMP_Text>();
     private bool optionSelectionInProgress;
 
     private void Start()
@@ -296,8 +294,6 @@ public class NPC : MonoBehaviour, IInteractable
 
         currentNode = response;
         optionSelectionInProgress = false;
-        optionAudioClips.Clear();
-        optionTextLabels.Clear();
         ClearOptions();
 
         DialogueSpeaker speaker = ResolveSpeaker(response);
@@ -317,22 +313,10 @@ public class NPC : MonoBehaviour, IInteractable
             portraitImage.sprite = npcPortrait;
         }
 
-        // Load audio clip from URL if available
+        // Every line plays its own audio once (autoPlayedNodeIds); option buttons have none.
+        // The player's answer is voiced by the echo line the option leads to.
         if (!string.IsNullOrEmpty(response.dialogue.audio))
             StartCoroutine(LoadAudioClip(BuildAudioUrl(response.dialogue.audio, nodeId), token, nodeId));
-
-        if (response.options != null)
-        {
-            foreach (DialogueOption option in response.options)
-            {
-                if (option != null && !string.IsNullOrWhiteSpace(option.option_id)
-                    && !string.IsNullOrWhiteSpace(option.audio))
-                {
-                    StartCoroutine(LoadOptionAudioClip(option, token, nodeId));
-                }
-            }
-        }
-
 
         // Show translation toggle when any translation exists
         bool hasTranslation = !string.IsNullOrEmpty(response.dialogue.translation_HAN)
@@ -440,25 +424,6 @@ public class NPC : MonoBehaviour, IInteractable
         else
         {
             Debug.LogWarning($"[NPC] Failed to load audio: {req.error}");
-        }
-    }
-
-    private IEnumerator LoadOptionAudioClip(DialogueOption option, int token, string nodeId)
-    {
-        string url = BuildAudioUrl(option.audio, nodeId);
-        using var req = UnityEngine.Networking.UnityWebRequestMultimedia.GetAudioClip(url, AudioType.UNKNOWN);
-        yield return req.SendWebRequest();
-
-        if (!IsConversationValid(token) || currentNode?.options == null)
-            yield break;
-
-        if (req.result == UnityEngine.Networking.UnityWebRequest.Result.Success)
-        {
-            optionAudioClips[option.option_id] = UnityEngine.Networking.DownloadHandlerAudioClip.GetContent(req);
-        }
-        else
-        {
-            Debug.LogWarning($"[NPC] Failed to load option audio '{option.option_id}': {req.error}");
         }
     }
 
@@ -684,54 +649,18 @@ public class NPC : MonoBehaviour, IInteractable
             var btnObj = Instantiate(optionButtonPrefab, optionsContainer);
             TMP_Text label = btnObj.GetComponentInChildren<TMP_Text>();
             label.SetText(BuildOptionText(opt));
-            if (!string.IsNullOrWhiteSpace(opt.option_id))
-                optionTextLabels[opt.option_id] = label;
             Button button = btnObj.GetComponent<Button>();
             button.onClick.AddListener(() => OnOptionPicked(opt));
             buttons.Add(button);
         }
 
         HokkienChoiceNavigation.Show(buttons.ToArray());
-        if (translationImporter != null)
-            StartCoroutine(GenerateMissingOptionContent(currentNode.options, conversationToken));
-    }
-
-    private IEnumerator GenerateMissingOptionContent(DialogueOption[] options, int token)
-    {
-        foreach (DialogueOption option in options)
-        {
-            if (!IsConversationValid(token))
-                yield break;
-            if (option == null || string.IsNullOrWhiteSpace(option.option_id)
-                || (!string.IsNullOrWhiteSpace(option.translation_POJ) && !string.IsNullOrWhiteSpace(option.audio)))
-                continue;
-
-            AdminTranslationImporter.TranslationResult generated = null;
-            yield return StartCoroutine(translationImporter.TranslateOptionThenTtsThenFetch(
-                option.option_id,
-                option.text,
-                result => generated = result,
-                error => Debug.LogWarning($"[NPC Option Generation] {option.option_id}: {error}")));
-
-            if (!IsConversationValid(token) || generated == null)
-                continue;
-
-            option.translation_POJ = generated.pojTranslation;
-            option.audio = generated.audioUrl;
-            if (optionTextLabels.TryGetValue(option.option_id, out TMP_Text label) && label != null)
-                label.SetText(BuildOptionText(option));
-
-            yield return StartCoroutine(translationImporter.DownloadAudioClip(
-                generated.audioUrl,
-                clip => optionAudioClips[option.option_id] = clip,
-                error => Debug.LogWarning($"[NPC Option Audio] {option.option_id}: {error}")));
-        }
     }
 
     private static string BuildOptionText(DialogueOption option)
     {
-        // Dialogue option buttons show only their text; the Hokkien still plays on click.
-        // (Quiz choices keep their POJ; that is HokkienQuizManager, not this.)
+        // Dialogue option buttons show only their text and play no audio; nothing is
+        // translated or voiced at runtime. (Quiz choices are HokkienQuizManager, not this.)
         return option?.text ?? string.Empty;
     }
 
@@ -751,29 +680,6 @@ public class NPC : MonoBehaviour, IInteractable
 
         optionSelectionInProgress = true;
         SetOptionButtonsInteractable(false);
-
-        if (option != null && !string.IsNullOrWhiteSpace(option.option_id)
-            && optionAudioClips.TryGetValue(option.option_id, out AudioClip optionClip)
-            && optionClip != null && audioSource != null)
-        {
-            StartCoroutine(PlayOptionAudioThenProcess(option, optionClip));
-            return;
-        }
-
-        ClearOptions();
-        legacyPlayerTurn = false;
-        ProcessEvents(option);
-    }
-
-    private IEnumerator PlayOptionAudioThenProcess(DialogueOption option, AudioClip clip)
-    {
-        StopAudio();
-        audioSource.clip = clip;
-        audioSource.Play();
-        yield return new WaitForSeconds(clip.length);
-
-        if (!conversationActive)
-            yield break;
 
         ClearOptions();
         legacyPlayerTurn = false;
