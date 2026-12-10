@@ -210601,6 +210601,8 @@ MonoBehaviour:
   - {fileID: 693901736}
   - {fileID: 1952318879}
   choiceAudioButtons: []
+  choiceAudioButtonScale: 2
+  choiceWidthFraction: 0.85
   explanationCardPanel: {fileID: 1361960769}
   explanationTitleText: {fileID: 579909463}
   explanationBodyText: {fileID: 143804583}
@@ -210613,6 +210615,7 @@ MonoBehaviour:
   wrongSound: {fileID: 0}
   translationImporter: {fileID: 0}
   questionsSet: []
+  shuffleChoices: 1
 --- !u!1 &896532238
 GameObject:
   m_ObjectHideFlags: 0
@@ -213651,10 +213654,6 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1519482458}
     - target: {fileID: 4446009607458034815, guid: 9e9034920df1049f9894bcd8dde93e53, type: 3}
-      propertyPath: translationToggleButton
-      value: 
-      objectReference: {fileID: 2073625388}
-    - target: {fileID: 4446009607458034815, guid: 9e9034920df1049f9894bcd8dde93e53, type: 3}
       propertyPath: npcPortrait
       value: 
       objectReference: {fileID: -6158701302202823355, guid: 9418433276fa44925882ba4da18a98e0, type: 3}
@@ -213698,6 +213697,10 @@ PrefabInstance:
       propertyPath: itemNotificationPanel
       value: 
       objectReference: {fileID: 1480591433}
+    - target: {fileID: 4446009607458034815, guid: 9e9034920df1049f9894bcd8dde93e53, type: 3}
+      propertyPath: translationToggleButton
+      value: 
+      objectReference: {fileID: 2073625388}
     - target: {fileID: 7786210970342687838, guid: 9e9034920df1049f9894bcd8dde93e53, type: 3}
       propertyPath: m_LocalPosition.x
       value: -4.966342
@@ -224219,7 +224222,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7786210970342687838, guid: 9e9034920df1049f9894bcd8dde93e53, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0
+      value: -0.5
       objectReference: {fileID: 0}
     - target: {fileID: 7786210970342687838, guid: 9e9034920df1049f9894bcd8dde93e53, type: 3}
       propertyPath: m_LocalRotation.w
@@ -242466,10 +242469,6 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1519482458}
     - target: {fileID: 4446009607458034815, guid: 9e9034920df1049f9894bcd8dde93e53, type: 3}
-      propertyPath: translationToggleButton
-      value: 
-      objectReference: {fileID: 2073625388}
-    - target: {fileID: 4446009607458034815, guid: 9e9034920df1049f9894bcd8dde93e53, type: 3}
       propertyPath: typingSpeed
       value: 0.05
       objectReference: {fileID: 0}
@@ -242509,6 +242508,10 @@ PrefabInstance:
       propertyPath: itemNotificationPanel
       value: 
       objectReference: {fileID: 1480591433}
+    - target: {fileID: 4446009607458034815, guid: 9e9034920df1049f9894bcd8dde93e53, type: 3}
+      propertyPath: translationToggleButton
+      value: 
+      objectReference: {fileID: 2073625388}
     - target: {fileID: 6549340790314382793, guid: 9e9034920df1049f9894bcd8dde93e53, type: 3}
       propertyPath: m_Size.x
       value: 0.5
@@ -242739,6 +242742,8 @@ MonoBehaviour:
   inventoryDisplay: {fileID: 1759602225}
   quizLauncher: {fileID: 36934368}
   playerMovement: {fileID: 0}
+  showDialoguePageAfterWelcomeClose: 0
+  welcomeDialoguePanel: {fileID: 0}
 --- !u!114 &5785187114382037622
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -147,11 +147,25 @@ public class MenuController : MonoBehaviour
             return;
         }
 
-        bool shouldShow = HokkienInteractionState.CurrentMode == HokkienInteractionMode.World;
+        bool shouldShow = HokkienInteractionState.CurrentMode == HokkienInteractionMode.World
+            && IsHudRevealedByTutorial();
+
         if (hudButtons.activeSelf != shouldShow)
         {
             hudButtons.SetActive(shouldShow);
         }
+    }
+
+    private bool IsHudRevealedByTutorial()
+    {
+        TutorialStepSequence sequence = TutorialStepSequence.Instance;
+        if (sequence == null || sequence.SequenceComplete)
+        {
+            return true;
+        }
+
+        string stepId = sequence.CurrentStepId;
+        return stepId != "MoveHorizontal" && stepId != "MoveVertical" && stepId != "PressE";
     }
 
     private void SyncWelcomeState()
@@ -448,7 +462,18 @@ public class MenuController : MonoBehaviour
 
     public void OnLessonTaskButtonPressed()
     {
+        if (!IsLessonTaskOpenAllowedByTutorial())
+        {
+            return;
+        }
+
         OpenLessonTask();
+    }
+
+    private bool IsLessonTaskOpenAllowedByTutorial()
+    {
+        TutorialStepSequence sequence = TutorialStepSequence.Instance;
+        return sequence == null || sequence.SequenceComplete || sequence.CurrentStepId != "Settings";
     }
 
     public void OnLessonQuizButtonPressed()
@@ -459,11 +484,23 @@ public class MenuController : MonoBehaviour
             return;
         }
 
-        CloseLessonTask();
+        // Starting the quiz is always allowed to leave the Lesson Task panel,
+        // even while the tutorial is locking the X/Escape close path.
+        CloseLessonTaskInternal();
         quizLauncher.StartQuiz();
     }
 
     public void CloseLessonTask()
+    {
+        if (IsLessonTaskCloseLockedByTutorial())
+        {
+            return;
+        }
+
+        CloseLessonTaskInternal();
+    }
+
+    private void CloseLessonTaskInternal()
     {
         if (lessonTaskPanel != null)
         {
@@ -476,6 +513,12 @@ public class MenuController : MonoBehaviour
             HokkienInteractionState.Exit(this);
             SetPlayerMovementPaused(false);
         }
+    }
+
+    private bool IsLessonTaskCloseLockedByTutorial()
+    {
+        TutorialStepSequence sequence = TutorialStepSequence.Instance;
+        return sequence != null && !sequence.SequenceComplete && sequence.CurrentStepId == "Quiz";
     }
 
     public bool OpenHelp()

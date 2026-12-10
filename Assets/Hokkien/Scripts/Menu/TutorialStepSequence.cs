@@ -31,6 +31,7 @@ public class TutorialStepSequence : MonoBehaviour
 
     private int currentIndex = -1;
     private bool sequenceDone;
+    private string pendingHintText;
 
     private void OnEnable()
     {
@@ -86,10 +87,7 @@ public class TutorialStepSequence : MonoBehaviour
         }
 
         TutorialStep step = steps[index];
-        if (hintBannerText != null)
-        {
-            hintBannerText.text = step.hintText;
-        }
+        pendingHintText = step.hintText;
 
         if (step.highlightTarget != null)
         {
@@ -106,6 +104,7 @@ public class TutorialStepSequence : MonoBehaviour
             return;
         }
 
+        pendingHintText = text;
         hintBannerText.text = text;
     }
 
@@ -134,7 +133,17 @@ public class TutorialStepSequence : MonoBehaviour
             return;
         }
 
-        bool hideForDialogue = HokkienInteractionState.CurrentMode == HokkienInteractionMode.Dialogue;
-        hintBannerRoot.SetActive(!hideForDialogue);
+        bool inWorld = HokkienInteractionState.CurrentMode == HokkienInteractionMode.World;
+        bool showBanner = inWorld || HokkienInteractionState.CurrentMode == HokkienInteractionMode.Dialogue;
+        hintBannerRoot.SetActive(showBanner);
+
+        // A step can complete while a dialogue is still open (e.g. PressE, the
+        // moment a vendor conversation starts). Hold the banner text to the
+        // step the player was on until they're back in World, so the next
+        // step's hint doesn't flash in over the vendor's own dialogue line.
+        if (inWorld && hintBannerText != null && pendingHintText != null)
+        {
+            hintBannerText.text = pendingHintText;
+        }
     }
 }

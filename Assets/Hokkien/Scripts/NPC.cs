@@ -461,6 +461,8 @@ public class NPC : MonoBehaviour, IInteractable
 
         UpdateTranslationToggleLabel();
         ApplyTranslationMode();
+
+        TutorialStepSequence.Instance?.CompleteStep("LangSwitch");
     }
 
     private void UpdateTranslationToggleLabel()

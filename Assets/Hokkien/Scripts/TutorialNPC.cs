@@ -8,7 +8,7 @@ public class TutorialNPC : MonoBehaviour
 
     public GameObject interactionPrompt; // "Press E" UI
     public GameObject arrowContainer;     // Tracking Arrow
-    
+
     [Header("Dialogue UI")]
     public GameObject dialoguePanel;
     public TMP_Text dialogueText;
@@ -18,14 +18,9 @@ public class TutorialNPC : MonoBehaviour
     public string[] dialogueLines; // Array to hold your 2-3 sentences
     private int currentLine = 0;   // Keeps track of which sentence we are on
 
-    [Header("Tutorial Reveal")]
-    public bool showInterfacePageOnDialogueEnd;
-    public MenuController menuController;
-    public GameObject controlsPage;
-    public GameObject interfacePage;
-
     private bool isPlayerNearby = false;
-    private bool isTalking = false; 
+    private bool isTalking = false;
+    private bool hasCompletedDialogueOnce = false;
 
     private void OnEnable()
     {
@@ -41,17 +36,27 @@ public class TutorialNPC : MonoBehaviour
     {
         if (interactionPrompt != null) interactionPrompt.SetActive(false);
         if (arrowContainer != null) arrowContainer.SetActive(true);
-        if (dialoguePanel != null) dialoguePanel.SetActive(false);  
+        if (dialoguePanel != null) dialoguePanel.SetActive(false);
     }
 
     void Update()
     {
         if (isPlayerNearby && !isTalking
             && HokkienInteractionState.CurrentMode == HokkienInteractionMode.World
+            && IsPressEAllowedByTutorial()
             && Input.GetKeyDown(KeyCode.E))
         {
             StartDialogue();
         }
+    }
+
+    private bool IsPressEAllowedByTutorial()
+    {
+        TutorialStepSequence sequence = TutorialStepSequence.Instance;
+        if (sequence == null || sequence.SequenceComplete) { return true; }
+
+        string stepId = sequence.CurrentStepId;
+        return stepId == "PressE" || stepId == "Settings" || stepId == "TaskList";
     }
 
     private void OnTriggerEnter2D(Collider2D other)
@@ -87,7 +92,7 @@ public class TutorialNPC : MonoBehaviour
         currentLine = 0; // Always start at the first sentence
 
         TutorialStepSequence.Instance?.CompleteStep("PressE");
-        
+
         if (interactionPrompt != null) interactionPrompt.SetActive(false);
         if (arrowContainer != null) Destroy(arrowContainer); // Get rid of the arrow
         
@@ -112,19 +117,26 @@ public class TutorialNPC : MonoBehaviour
         else
         {
             // If we ran out of lines, just close the dialogue automatically
-            CloseDialogue();
-
-            if (showInterfacePageOnDialogueEnd && controlsPage != null && interfacePage != null && menuController != null)
-            {
-                controlsPage.SetActive(false);
-                interfacePage.SetActive(true);
-                menuController.OpenHelp();
-            }
+            CloseDialogueInternal();
         }
     }
 
     public void CloseDialogue()
     {
+        // On the very first playthrough, force the player to read every line
+        // before they can dismiss it via the X button or Escape.
+        if (!hasCompletedDialogueOnce && currentLine < dialogueLines.Length - 1)
+        {
+            return;
+        }
+
+        CloseDialogueInternal();
+    }
+
+    private void CloseDialogueInternal()
+    {
+        hasCompletedDialogueOnce = true;
+
         if (dialoguePanel != null) dialoguePanel.SetActive(false);
         isTalking = false; // Resets so the player can press E to read it again if they want
 
