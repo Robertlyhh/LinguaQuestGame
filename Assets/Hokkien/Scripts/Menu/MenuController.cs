@@ -176,6 +176,8 @@ public class MenuController : MonoBehaviour
         }
 
         bool isVisible = welcomePanel.activeInHierarchy;
+        TutorialStepSequence.Instance?.SetSuppressed(isVisible);
+
         if (isVisible && !welcomeStateOwned
             && HokkienInteractionState.TryEnter(HokkienInteractionMode.Welcome, this))
         {
@@ -478,14 +480,19 @@ public class MenuController : MonoBehaviour
 
     public void OnLessonQuizButtonPressed()
     {
+        // Starting the quiz closes the task list, which would skip the Scroll step.
+        if (TutorialStepSequence.Instance?.CurrentStepId == "Scroll")
+        {
+            return;
+        }
+
         if (quizLauncher == null)
         {
             Debug.LogWarning("[MenuController] Quiz launcher is not assigned.");
             return;
         }
 
-        // Starting the quiz is always allowed to leave the Lesson Task panel,
-        // even while the tutorial is locking the X/Escape close path.
+        // The Quiz step locks X/Escape, but starting the quiz may still leave the panel.
         CloseLessonTaskInternal();
         quizLauncher.StartQuiz();
     }
@@ -518,7 +525,8 @@ public class MenuController : MonoBehaviour
     private bool IsLessonTaskCloseLockedByTutorial()
     {
         TutorialStepSequence sequence = TutorialStepSequence.Instance;
-        return sequence != null && !sequence.SequenceComplete && sequence.CurrentStepId == "Quiz";
+        return sequence != null && !sequence.SequenceComplete
+            && (sequence.CurrentStepId == "Quiz" || sequence.CurrentStepId == "Scroll");
     }
 
     public bool OpenHelp()

@@ -1,10 +1,12 @@
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.Events;
 using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using TMPro;
 using DG.Tweening;
+using Hokkien.UI;
 
 public class NPC : MonoBehaviour, IInteractable
 {
@@ -54,6 +56,27 @@ public class NPC : MonoBehaviour, IInteractable
     [Header("Player Control")]
     public frogMove playerMovement;
 
+    [Header("Tutorial Gating (optional, leave empty for normal vendors)")]
+    [Tooltip("Auto-open this conversation once, as soon as the world becomes interactable (e.g. right after the Welcome panel closes) — not tied to the player's position.")]
+    public bool autoStartOnEnter;
+    [Tooltip("While the dialogue is on one of these node ids, Continue stays hidden until the matching action happens.")]
+    public DialogueGate[] continueGates;
+    [Tooltip("On the first playthrough, the X button / Escape can't close this conversation until it reaches its natural end. Re-opening it afterwards can be closed anytime.")]
+    public bool lockCloseUntilComplete;
+    [Tooltip("Added to the backpack on the last line of this conversation, if the player doesn't have it yet.")]
+    public HokkienItem welcomeGift;
+
+    public enum GateAction { None, Translate, Audio, WordClick }
+
+    [System.Serializable]
+    public class DialogueGate
+    {
+        public string nodeId;
+        public GateAction requiredAction;
+        [Tooltip("Optional: a PulseHighlight to pulse on the button the player needs to click.")]
+        public PulseHighlight pulseTarget;
+    }
+
     private enum TranslationMode { Original, Hokkien, POJ }
     private enum DialogueSpeaker { Npc, Player }
 
@@ -72,9 +95,29 @@ public class NPC : MonoBehaviour, IInteractable
     private readonly HashSet<string> autoPlayedNodeIds = new HashSet<string>();
     private bool optionSelectionInProgress;
 
+    private string currentNodeId;
+    private GateAction pendingGateAction = GateAction.None;
+    private UnityAction pendingContinueAction;
+    private PulseHighlight activePulse;
+
+    private bool hasAutoStarted;
+    private bool hasCompletedConversationOnce;
+    private bool welcomeGiftRequested;
+
     private void Start()
     {
         StartCoroutine(PrewarmDialogue());
+        TryAutoStart();
+    }
+
+    private void OnEnable()
+    {
+        HokkienInteractionState.ModeChanged += TryAutoStart;
+    }
+
+    private void OnDisable()
+    {
+        HokkienInteractionState.ModeChanged -= TryAutoStart;
     }
 
     private void Awake()
@@ -88,6 +131,9 @@ public class NPC : MonoBehaviour, IInteractable
 
         if (wordHoverHandler == null && dialogueText != null)
             wordHoverHandler = dialogueText.GetComponent<WordHoverHandler>();
+
+        if (wordHoverHandler != null)
+            wordHoverHandler.WordLinkClicked += OnDialogueTextClicked;
 
         if (continueButton != null)
             continueButton.gameObject.SetActive(false);
@@ -121,7 +167,30 @@ public class NPC : MonoBehaviour, IInteractable
     }
 
     public bool CanInteract() => HokkienInteractionState.CurrentMode == HokkienInteractionMode.World
-        && !dialoguePanel.activeSelf;
+        && !dialoguePanel.activeSelf
+        && !IsHeldBackByTutorial();
+
+    // The guiding vendor is the one with the first-playthrough close lock.
+    private bool IsHeldBackByTutorial()
+    {
+        if (lockCloseUntilComplete)
+            return false;
+
+        string stepId = TutorialStepSequence.Instance?.CurrentStepId;
+        return stepId == "Backpack" || stepId == "TaskList" || stepId == "Scroll" || stepId == "Help";
+    }
+
+    private void TryAutoStart()
+    {
+        // Not tied to the player's position: triggers once the world becomes
+        // interactable (e.g. right after the Welcome panel closes), since the
+        // player isn't guaranteed to spawn anywhere near this NPC.
+        if (!autoStartOnEnter || hasAutoStarted || !CanInteract())
+            return;
+
+        hasAutoStarted = true;
+        Interact();
+    }
 
     public static bool TryHandleEscapeForActiveConversation()
     {
@@ -130,14 +199,24 @@ public class NPC : MonoBehaviour, IInteractable
             return false;
         }
 
-        activeConversation.EndDialogue();
+        activeConversation.TryCloseFromUser();
         return true;
     }
 
     private static void EndActiveConversation()
     {
         // Always close the conversation currently on screen.
-        activeConversation?.EndDialogue();
+        activeConversation?.TryCloseFromUser();
+    }
+
+    public void TryCloseFromUser()
+    {
+        // On the first playthrough, force the player through the whole
+        // conversation before the X button / Escape can dismiss it.
+        if (lockCloseUntilComplete && !hasCompletedConversationOnce)
+            return;
+
+        EndDialogue();
     }
 
     private static Button FindButtonByName(GameObject root, string buttonName)
@@ -182,7 +261,7 @@ public class NPC : MonoBehaviour, IInteractable
         if (!dialoguePanel.activeSelf)
             BeginConversation();
         else
-            EndDialogue();
+            TryCloseFromUser();
     }
 
     private void BeginConversation()
@@ -210,6 +289,7 @@ public class NPC : MonoBehaviour, IInteractable
 
         StopAudio();
         currentClip = null;
+        ClearPendingGate();
         panelCanvasGroup.DOFade(1, 0.3f);
 
         int token = conversationToken;
@@ -249,12 +329,14 @@ public class NPC : MonoBehaviour, IInteractable
             dialogueText.SetText("...");
 
         translationMode = TranslationMode.Original;
+        currentNodeId = nodeId;
 
         if (audioButton != null) audioButton.gameObject.SetActive(false);
         if (translationToggleButton != null) translationToggleButton.gameObject.SetActive(false);
 
         StopAudio();
         currentClip = null;
+        ClearPendingGate();
 
         APIManager.Instance.GetDialogueNode(nodeId,
             response =>
@@ -429,6 +511,8 @@ public class NPC : MonoBehaviour, IInteractable
     {
         if (!IsOnScreen() || audioSource == null || currentClip == null) return;
 
+        SatisfyGate(GateAction.Audio);
+
         if (audioSource.isPlaying)
         {
             audioSource.Stop();
@@ -463,6 +547,7 @@ public class NPC : MonoBehaviour, IInteractable
         ApplyTranslationMode();
 
         TutorialStepSequence.Instance?.CompleteStep("LangSwitch");
+        SatisfyGate(GateAction.Translate);
     }
 
     private void UpdateTranslationToggleLabel()
@@ -589,37 +674,116 @@ public class NPC : MonoBehaviour, IInteractable
         if (continueButton != null)
             continueButton.gameObject.SetActive(false);
 
-        if (currentNode.options != null && currentNode.options.Length > 0)
+        if (currentNode.options != null && currentNode.options.Length == 1)
+        {
+            // A single option is used as a plain "continue" link in this tree
+            // (e.g. admin's "+ Add Option" with one entry), so it gets gated
+            // the same way a bare next_nodes link does.
+            DialogueOption singleOption = currentNode.options[0];
+            ApplyContinueGate(() => ShowSingleOption(singleOption));
+            return;
+        }
+
+        if (currentNode.options != null && currentNode.options.Length > 1)
         {
             ShowOptions();
+            return;
         }
-        else if (currentNode.next_nodes == null || currentNode.next_nodes.Length == 0)
+
+        UnityAction continueAction;
+        if (currentNode.next_nodes == null || currentNode.next_nodes.Length == 0)
         {
-            if (continueButton != null)
-            {
-                continueButton.gameObject.SetActive(true);
-                continueButton.onClick.RemoveAllListeners();
-                continueButton.onClick.AddListener(EndDialogue);
-            }
+            // Nothing follows this node, so the conversation is effectively
+            // over even before Continue/X is pressed: let the X button close
+            // it right away instead of forcing one more click first.
+            hasCompletedConversationOnce = true;
+            GiveWelcomeGift();
+            continueAction = EndDialogue;
         }
-        else if (currentNode.next_nodes != null && currentNode.next_nodes.Length == 1)
+        else if (currentNode.next_nodes.Length == 1)
         {
-            if (continueButton != null)
-            {
-                continueButton.gameObject.SetActive(true);
-                continueButton.onClick.RemoveAllListeners();
-                continueButton.onClick.AddListener(() => AdvanceDialogue(currentNode.next_nodes[0]));
-            }
+            string nextNode = currentNode.next_nodes[0];
+            continueAction = () => AdvanceDialogue(nextNode);
         }
         else
         {
-            if (continueButton != null)
-            {
-                continueButton.gameObject.SetActive(true);
-                continueButton.onClick.RemoveAllListeners();
-                continueButton.onClick.AddListener(() => EndDialogue());
-            }
+            continueAction = () => EndDialogue();
         }
+
+        ApplyContinueGate(() => ShowContinueButton(continueAction));
+    }
+
+    private DialogueGate FindGate(string nodeId)
+    {
+        if (continueGates == null || string.IsNullOrEmpty(nodeId))
+            return null;
+
+        foreach (DialogueGate gate in continueGates)
+        {
+            if (gate != null && gate.nodeId == nodeId)
+                return gate;
+        }
+
+        return null;
+    }
+
+    private void ApplyContinueGate(UnityAction revealAction)
+    {
+        DialogueGate gate = FindGate(currentNodeId);
+        if (gate == null || gate.requiredAction == GateAction.None)
+        {
+            revealAction();
+            return;
+        }
+
+        // Stays hidden; SatisfyGate() invokes revealAction() once the player
+        // performs the action this node is teaching.
+        pendingGateAction = gate.requiredAction;
+        pendingContinueAction = revealAction;
+
+        if (gate.pulseTarget != null)
+        {
+            gate.pulseTarget.enabled = true;
+            activePulse = gate.pulseTarget;
+        }
+    }
+
+    private void SatisfyGate(GateAction action)
+    {
+        if (pendingGateAction == GateAction.None || pendingGateAction != action)
+            return;
+
+        UnityAction revealAction = pendingContinueAction;
+        ClearPendingGate();
+        revealAction?.Invoke();
+    }
+
+    private void ClearPendingGate()
+    {
+        pendingGateAction = GateAction.None;
+        pendingContinueAction = null;
+
+        if (activePulse != null)
+        {
+            activePulse.enabled = false;
+            activePulse = null;
+        }
+    }
+
+    private void ShowContinueButton(UnityAction action)
+    {
+        if (continueButton == null)
+            return;
+
+        continueButton.gameObject.SetActive(true);
+        continueButton.onClick.RemoveAllListeners();
+        continueButton.onClick.AddListener(action);
+    }
+
+    private void OnDialogueTextClicked()
+    {
+        // Fires only once a real key-word link was clicked and its tooltip shown.
+        SatisfyGate(GateAction.WordClick);
     }
 
     private void SkipTyping()
@@ -645,12 +809,15 @@ public class NPC : MonoBehaviour, IInteractable
     private void ShowOptions()
     {
         foreach (var opt in currentNode.options)
-        {
-            var btnObj = Instantiate(optionButtonPrefab, optionsContainer);
-            TMP_Text label = btnObj.GetComponentInChildren<TMP_Text>();
-            label.SetText(BuildOptionText(opt));
-            btnObj.GetComponent<Button>().onClick.AddListener(() => OnOptionPicked(opt));
-        }
+            ShowSingleOption(opt);
+    }
+
+    private void ShowSingleOption(DialogueOption option)
+    {
+        var btnObj = Instantiate(optionButtonPrefab, optionsContainer);
+        TMP_Text label = btnObj.GetComponentInChildren<TMP_Text>();
+        label.SetText(BuildOptionText(option));
+        btnObj.GetComponent<Button>().onClick.AddListener(() => OnOptionPicked(option));
     }
 
     private static string BuildOptionText(DialogueOption option)
@@ -764,6 +931,34 @@ public class NPC : MonoBehaviour, IInteractable
         }
     }
 
+    private void GiveWelcomeGift()
+    {
+        // The last line can be processed again (e.g. translation toggle), so only ask once.
+        if (welcomeGift == null || welcomeGiftRequested) return;
+        welcomeGiftRequested = true;
+
+        var userId = SessionManager.Instance?.GameData?.playerId ?? GameData.DefaultPlayerId();
+        UnityAction<string> onError = err =>
+        {
+            welcomeGiftRequested = false;
+            Debug.LogWarning($"[NPC] Welcome gift error: {err}");
+        };
+
+        // The backend only rejects duplicates for challenge items, so check the backpack first.
+        APIManager.Instance.GetUserInventory(userId,
+            response =>
+            {
+                if (response.inventory != null && System.Array.Exists(response.inventory,
+                        owned => owned.item_id == welcomeGift.backendItemId))
+                    return;
+
+                APIManager.Instance.AddToInventory(userId, welcomeGift.backendItemId, null,
+                    added => ShowItemNotification(welcomeGift),
+                    error => onError(error));
+            },
+            error => onError(error));
+    }
+
     private void ShowItemNotification(HokkienItem item)
     {
         if (itemNotificationPanel == null) return;
@@ -807,6 +1002,7 @@ public class NPC : MonoBehaviour, IInteractable
         if (!conversationActive)
             return;
 
+        hasCompletedConversationOnce = true;
         conversationActive = false;
         conversationToken++;
 
@@ -818,6 +1014,7 @@ public class NPC : MonoBehaviour, IInteractable
         if (typingRoutine != null) StopCoroutine(typingRoutine);
         ClearOptions();
         StopAudio();
+        ClearPendingGate();
         SetPlayerMovementPaused(false);
 
         if (continueButton != null) continueButton.gameObject.SetActive(false);
@@ -844,6 +1041,11 @@ public class NPC : MonoBehaviour, IInteractable
         if (dialogueCloseButton != null)
         {
             dialogueCloseButton.onClick.RemoveListener(EndActiveConversation);
+        }
+
+        if (wordHoverHandler != null)
+        {
+            wordHoverHandler.WordLinkClicked -= OnDialogueTextClicked;
         }
 
         if (activeConversation == this)
