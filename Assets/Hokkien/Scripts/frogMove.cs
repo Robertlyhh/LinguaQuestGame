@@ -10,6 +10,8 @@ public class frogMove : MonoBehaviour
     private Vector2 moveInput;
     private Animator animator;
     private bool movementPaused;
+    public Vector2 MovementIntent => moveInput;
+    public bool IsMovementPaused => movementPaused;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
