@@ -15,7 +15,8 @@ public class WordTooltip : MonoBehaviour, IPointerClickHandler
 
     void Awake()
     {
-        if (tooltipPanel != null)
+        // The panel is this same GameObject, so Awake first runs inside the first ShowTooltip().
+        if (tooltipPanel != null && !isVisible)
             tooltipPanel.SetActive(false);
     }
 
@@ -28,8 +29,8 @@ public class WordTooltip : MonoBehaviour, IPointerClickHandler
 
         // 2. Set initial position and enable the panel
         tooltipPanel.transform.position = worldPosition;
-        tooltipPanel.SetActive(true);
         isVisible = true;
+        tooltipPanel.SetActive(true);
 
         // 3. FORCE Unity to calculate the new size from Content Size Fitter/Layout Groups
         Canvas.ForceUpdateCanvases();
