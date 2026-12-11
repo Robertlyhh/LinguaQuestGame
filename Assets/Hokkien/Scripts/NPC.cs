@@ -120,6 +120,18 @@ public class NPC : MonoBehaviour, IInteractable
         HokkienInteractionState.ModeChanged -= TryAutoStart;
     }
 
+    private void Update()
+    {
+        if (!conversationActive || !dialoguePanel.activeInHierarchy ||
+            !HokkienInteractionState.DialogueAdvancePressed(this))
+            return;
+
+        if (isTyping)
+            SkipTyping();
+        else if (continueButton != null && continueButton.isActiveAndEnabled && continueButton.IsInteractable())
+            continueButton.onClick.Invoke();
+    }
+
     private void Awake()
     {
         panelCanvasGroup = dialoguePanel.GetComponent<CanvasGroup>();
@@ -327,6 +339,10 @@ public class NPC : MonoBehaviour, IInteractable
 
         if (!APIManager.Instance.HasDialogueNodeCached(nodeId))
             dialogueText.SetText("...");
+
+        // A cached response can show the next button synchronously.
+        if (continueButton != null)
+            continueButton.gameObject.SetActive(false);
 
         translationMode = TranslationMode.Original;
         currentNodeId = nodeId;
@@ -680,7 +696,7 @@ public class NPC : MonoBehaviour, IInteractable
             // (e.g. admin's "+ Add Option" with one entry), so it gets gated
             // the same way a bare next_nodes link does.
             DialogueOption singleOption = currentNode.options[0];
-            ApplyContinueGate(() => ShowSingleOption(singleOption));
+            ApplyContinueGate(() => HokkienChoiceNavigation.Show(CreateOptionButton(singleOption)));
             return;
         }
 
@@ -779,6 +795,7 @@ public class NPC : MonoBehaviour, IInteractable
         continueButton.gameObject.SetActive(true);
         continueButton.onClick.RemoveAllListeners();
         continueButton.onClick.AddListener(action);
+        HokkienChoiceNavigation.Show(continueButton);
     }
 
     private void OnDialogueTextClicked()
@@ -809,16 +826,21 @@ public class NPC : MonoBehaviour, IInteractable
 
     private void ShowOptions()
     {
+        var buttons = new List<Button>(currentNode.options.Length);
         foreach (var opt in currentNode.options)
-            ShowSingleOption(opt);
+            buttons.Add(CreateOptionButton(opt));
+
+        HokkienChoiceNavigation.Show(buttons.ToArray());
     }
 
-    private void ShowSingleOption(DialogueOption option)
+    private Button CreateOptionButton(DialogueOption option)
     {
         var btnObj = Instantiate(optionButtonPrefab, optionsContainer);
         TMP_Text label = btnObj.GetComponentInChildren<TMP_Text>();
         label.SetText(BuildOptionText(option));
-        btnObj.GetComponent<Button>().onClick.AddListener(() => OnOptionPicked(option));
+        Button button = btnObj.GetComponent<Button>();
+        button.onClick.AddListener(() => OnOptionPicked(option));
+        return button;
     }
 
     private static string BuildOptionText(DialogueOption option)
@@ -933,6 +955,7 @@ public class NPC : MonoBehaviour, IInteractable
             continueButton.gameObject.SetActive(true);
             continueButton.onClick.RemoveAllListeners();
             continueButton.onClick.AddListener(EndDialogue);
+            HokkienChoiceNavigation.Show(continueButton);
         }
     }
 
@@ -1017,6 +1040,7 @@ public class NPC : MonoBehaviour, IInteractable
         }
 
         if (typingRoutine != null) StopCoroutine(typingRoutine);
+        isTyping = false;
         ClearOptions();
         StopAudio();
         ClearPendingGate();

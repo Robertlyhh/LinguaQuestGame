@@ -52,6 +52,12 @@ public static class HokkienInteractionState
         return true;
     }
 
+    public static bool DialogueAdvancePressed(UnityEngine.Object owner)
+    {
+        return CurrentMode == HokkienInteractionMode.Dialogue && currentOwner == owner
+            && Input.GetKeyDown(KeyCode.Space);
+    }
+
     public static void Exit(UnityEngine.Object owner)
     {
         if (owner == null || currentOwner != owner)

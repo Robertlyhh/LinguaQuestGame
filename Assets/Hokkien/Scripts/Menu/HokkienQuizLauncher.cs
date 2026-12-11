@@ -9,7 +9,6 @@ public class HokkienQuizLauncher : MonoBehaviour
     public MenuController menuController;
     public frogMove playerMovement;
     public HokkienQuizManager quizManager;
-    public GameObject quizOptionsPanel;
 
     [Header("Question Bank")]
     public HokkienQuizQuestionBank questionBank;
@@ -78,8 +77,7 @@ public class HokkienQuizLauncher : MonoBehaviour
     private void LaunchQuiz(HokkienQuizLevelData activeLevel, List<MultipleChoiceQuestion> fallbackQuestions)
     {
         int runToken = ++quizRunToken;
-        quizManager.SetExitHandler(RequestExitQuiz);
-        ShowQuizUi();
+        quizManager.ShowLoading(RequestExitQuiz);
 
         if (loadQuizFromBackend && APIManager.Instance != null && activeLevel != null)
         {
@@ -104,27 +102,6 @@ public class HokkienQuizLauncher : MonoBehaviour
         else
         {
             LaunchQuestionsForRun(fallbackQuestions, activeLevel, runToken);
-        }
-    }
-
-    private void ShowQuizUi()
-    {
-        if (quizManager.quizPanel != null)
-        {
-            quizManager.quizPanel.SetActive(true);
-
-            CanvasGroup canvasGroup = quizManager.quizPanel.GetComponent<CanvasGroup>();
-            if (canvasGroup != null)
-            {
-                canvasGroup.alpha = 1f;
-                canvasGroup.interactable = true;
-                canvasGroup.blocksRaycasts = true;
-            }
-        }
-
-        if (quizOptionsPanel != null)
-        {
-            quizOptionsPanel.SetActive(true);
         }
     }
 
@@ -246,16 +223,6 @@ public class HokkienQuizLauncher : MonoBehaviour
 
     private void OnQuizCompleted(bool success, HokkienQuizLevelData activeLevel)
     {
-        if (quizManager.quizPanel != null)
-        {
-            quizManager.quizPanel.SetActive(false);
-        }
-
-        if (quizOptionsPanel != null)
-        {
-            quizOptionsPanel.SetActive(false);
-        }
-
         int correctCount = quizManager.CorrectAnswerCount;
         int totalCount = quizManager.AnsweredQuestionCount;
         ShowQuizCompletionFeedback(success, activeLevel, correctCount, totalCount);
@@ -289,23 +256,8 @@ public class HokkienQuizLauncher : MonoBehaviour
         int correctCount,
         int totalCount)
     {
-        if (quizOptionsPanel != null)
-        {
-            quizOptionsPanel.SetActive(true);
-        }
-
         quizManager.ShowRecap(() =>
         {
-            if (quizManager.quizPanel != null)
-            {
-                quizManager.quizPanel.SetActive(false);
-            }
-
-            if (quizOptionsPanel != null)
-            {
-                quizOptionsPanel.SetActive(false);
-            }
-
             ShowQuizCompletionFeedback(success, activeLevel, correctCount, totalCount, false);
         });
     }
@@ -329,18 +281,14 @@ public class HokkienQuizLauncher : MonoBehaviour
 
     private void RequestExitQuiz()
     {
-        HokkienFeedbackPanel.GetOrCreate().ShowExitConfirmation(ExitQuiz, null);
+        quizManager.SetInputEnabled(false);
+        HokkienFeedbackPanel.GetOrCreate().ShowExitConfirmation(ExitQuiz, () => quizManager.SetInputEnabled(true));
     }
 
     private void ExitQuiz()
     {
         quizRunToken++;
         quizManager.CancelQuiz();
-
-        if (quizOptionsPanel != null)
-        {
-            quizOptionsPanel.SetActive(false);
-        }
 
         PausePlayer(false);
         SetQuizRunning(false);
@@ -419,16 +367,7 @@ public class HokkienQuizLauncher : MonoBehaviour
 
         if (quizManager != null)
         {
-            quizManager.SetExitHandler(null);
-            if (quizManager.quizPanel != null)
-            {
-                quizManager.quizPanel.SetActive(false);
-            }
-        }
-
-        if (quizOptionsPanel != null)
-        {
-            quizOptionsPanel.SetActive(false);
+            quizManager.CancelQuiz();
         }
 
         if (menuController != null)

@@ -41,7 +41,15 @@ public class TutorialNPC : MonoBehaviour
 
     void Update()
     {
-        if (isPlayerNearby && !isTalking
+        if (isTalking)
+        {
+            if (dialoguePanel != null && dialoguePanel.activeInHierarchy &&
+                HokkienInteractionState.DialogueAdvancePressed(this))
+                ContinueDialogue();
+            return;
+        }
+
+        if (isPlayerNearby
             && HokkienInteractionState.CurrentMode == HokkienInteractionMode.World
             && IsPressEAllowedByTutorial()
             && Input.GetKeyDown(KeyCode.E))

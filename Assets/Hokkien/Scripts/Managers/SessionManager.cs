@@ -60,6 +60,17 @@ public class SessionManager : MonoBehaviour
             NewGame();
         }
 
+        // The backpack is stored on the server under playerId. The id used to be
+        // created only when the game saved on quit, so a new game (also one started
+        // from the ending screen) fell back to the shared "player_001" and showed
+        // items collected by everyone before. Create it now and save it so the
+        // later scenes of this game reuse the same id.
+        if (string.IsNullOrEmpty(this.gameData.playerId))
+        {
+            this.gameData.playerId = System.Guid.NewGuid().ToString();
+            this.fileDataHandler.Save(this.gameData);
+        }
+
         foreach(ISessionData sessionDataObject in this.sessionDataObjects)
         {
             sessionDataObject.LoadData(this.gameData);

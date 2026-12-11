@@ -5,6 +5,7 @@ using System.Collections.Generic;
 public class frogMove : MonoBehaviour
 {
     private float moveSpeed = 5f;
+    [SerializeField, Min(1f)] private float sprintMultiplier = 1.5f;
     private Rigidbody2D rb;
     private Vector2 moveInput;
     private Animator animator;
@@ -15,6 +16,10 @@ public class frogMove : MonoBehaviour
     private bool hasPressedRight;
     private bool hasPressedUp;
     private bool hasPressedDown;
+
+    public Vector2 MovementIntent => moveInput;
+    public bool IsMovementPaused => movementPaused;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -41,7 +46,9 @@ public class frogMove : MonoBehaviour
         moveInput.y = Input.GetAxisRaw("Vertical");
         moveInput.Normalize();
 
-        rb.linearVelocity = moveInput * moveSpeed;
+        bool shiftHeld = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+        float currentSpeed = shiftHeld ? moveSpeed * sprintMultiplier : moveSpeed;
+        rb.linearVelocity = moveInput * currentSpeed;
         animator.SetBool("isWalking", moveInput != Vector2.zero);
 
         string currentTutorialStepId = TutorialStepSequence.Instance?.CurrentStepId;

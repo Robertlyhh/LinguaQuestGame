@@ -3151,28 +3151,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 87e4710ef96024b528d61d32a4760504, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HokkienQuizManager
-  quizPanel: {fileID: 443729948}
-  questionText: {fileID: 896648305}
-  answerButtons:
-  - {fileID: 465085260}
-  - {fileID: 2004288636}
-  - {fileID: 1500743744}
-  - {fileID: 1945214615}
-  answerTexts:
-  - {fileID: 465085259}
-  - {fileID: 2004288635}
-  - {fileID: 1500743743}
-  - {fileID: 1945214613}
-  choiceAudioButtons: []
-  choiceAudioButtonScale: 2
-  choiceWidthFraction: 0.85
-  explanationCardPanel: {fileID: 2070336515}
-  explanationTitleText: {fileID: 1264647111}
-  explanationBodyText: {fileID: 1685902188}
-  explanationCloseButton: {fileID: 1485359052}
-  recapPanel: {fileID: 1478173957}
-  recapText: {fileID: 2031967445}
-  recapCloseButton: {fileID: 914801336}
+  screenPrefab: {fileID: 5939240454319636716, guid: 75a43900e47a2514ea2310174e07f07d, type: 3}
   audioSource: {fileID: 0}
   correctSound: {fileID: 0}
   wrongSound: {fileID: 0}
@@ -15529,28 +15508,6 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 8736513749226558116, guid: 3b35def7b4b99ba47a31effffb37fa27, type: 3}
   m_PrefabInstance: {fileID: 465085257}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &465085259 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 7380181124168769804, guid: 3b35def7b4b99ba47a31effffb37fa27, type: 3}
-  m_PrefabInstance: {fileID: 465085257}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
---- !u!114 &465085260 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8215912399765196175, guid: 3b35def7b4b99ba47a31effffb37fa27, type: 3}
-  m_PrefabInstance: {fileID: 465085257}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!1 &521677164
 GameObject:
   m_ObjectHideFlags: 0
@@ -22316,7 +22273,6 @@ MonoBehaviour:
   menuController: {fileID: 5512255500240179072}
   playerMovement: {fileID: 1206774575}
   quizManager: {fileID: 232437502}
-  quizOptionsPanel: {fileID: 932494960}
   questionBank: {fileID: 11400000, guid: 150bea1d0a4ff43d8ba069fcd0b917a6, type: 2}
   loadQuizFromBackend: 1
   levelConfigs:
@@ -24193,6 +24149,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f70640789e04ec9408ebc0c190e407ea, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::frogMove
+  sprintMultiplier: 1.5
 --- !u!114 &1206774576
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -27478,28 +27435,6 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 8736513749226558116, guid: 3b35def7b4b99ba47a31effffb37fa27, type: 3}
   m_PrefabInstance: {fileID: 1500743741}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1500743743 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 7380181124168769804, guid: 3b35def7b4b99ba47a31effffb37fa27, type: 3}
-  m_PrefabInstance: {fileID: 1500743741}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
---- !u!114 &1500743744 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8215912399765196175, guid: 3b35def7b4b99ba47a31effffb37fa27, type: 3}
-  m_PrefabInstance: {fileID: 1500743741}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!1 &1501298434
 GameObject:
   m_ObjectHideFlags: 0
@@ -32897,33 +32832,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 3b35def7b4b99ba47a31effffb37fa27, type: 3}
---- !u!114 &1945214613 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 7380181124168769804, guid: 3b35def7b4b99ba47a31effffb37fa27, type: 3}
-  m_PrefabInstance: {fileID: 1945214612}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!224 &1945214614 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 8736513749226558116, guid: 3b35def7b4b99ba47a31effffb37fa27, type: 3}
   m_PrefabInstance: {fileID: 1945214612}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1945214615 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8215912399765196175, guid: 3b35def7b4b99ba47a31effffb37fa27, type: 3}
-  m_PrefabInstance: {fileID: 1945214612}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!1 &1950774260
 GameObject:
   m_ObjectHideFlags: 0
@@ -33682,28 +33595,6 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 8736513749226558116, guid: 3b35def7b4b99ba47a31effffb37fa27, type: 3}
   m_PrefabInstance: {fileID: 2004288633}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &2004288635 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 7380181124168769804, guid: 3b35def7b4b99ba47a31effffb37fa27, type: 3}
-  m_PrefabInstance: {fileID: 2004288633}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
---- !u!114 &2004288636 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8215912399765196175, guid: 3b35def7b4b99ba47a31effffb37fa27, type: 3}
-  m_PrefabInstance: {fileID: 2004288633}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!1 &2004828119
 GameObject:
   m_ObjectHideFlags: 0
