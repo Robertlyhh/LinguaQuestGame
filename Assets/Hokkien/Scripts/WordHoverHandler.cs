@@ -12,6 +12,9 @@ public class WordHoverHandler : MonoBehaviour, IPointerClickHandler
     public WordTooltip wordTooltip;
     [SerializeField] private bool verboseWordLogs = false;
 
+    // Fires only when a click actually hit a key-word link and its tooltip was shown.
+    public event System.Action WordLinkClicked;
+
     // Stores keyword data using the Hokkien word as the dictionary key
     private Dictionary<string, KeyWordData> keywordDatabase = new Dictionary<string, KeyWordData>();
 
@@ -116,6 +119,9 @@ public class WordHoverHandler : MonoBehaviour, IPointerClickHandler
 
                 if (wordTooltip != null)
                     wordTooltip.ShowTooltip(kwData.word, romanized, kwData.context, wordPosition);
+
+                TutorialStepSequence.Instance?.CompleteStep("WordClick");
+                WordLinkClicked?.Invoke();
 
                 /* if (audioHandler != null)
                 {

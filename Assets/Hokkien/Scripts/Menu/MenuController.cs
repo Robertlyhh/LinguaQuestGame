@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 public class MenuController : MonoBehaviour
 {
@@ -57,6 +58,11 @@ public class MenuController : MonoBehaviour
             return;
         }
 
+        if (HandlePanelHotkeys())
+        {
+            return;
+        }
+
         if (HokkienInteractionState.CurrentMode != HokkienInteractionMode.World
             && HokkienInteractionState.CurrentMode != HokkienInteractionMode.Menu)
         {
@@ -72,6 +78,55 @@ public class MenuController : MonoBehaviour
             else
             {
                 OpenMenu();
+            }
+        }
+    }
+
+    // L / B / H open a HUD panel the same way clicking its button does, and close it again.
+    private bool HandlePanelHotkeys()
+    {
+        if (Input.GetKeyDown(KeyCode.L))
+        {
+            TogglePanel(lessonTaskPanel, "LessonTaskButton", CloseLessonTask);
+        }
+        else if (Input.GetKeyDown(KeyCode.B))
+        {
+            TogglePanel(backpackPanel, "BackpackButton", CloseBackpack);
+        }
+        else if (Input.GetKeyDown(KeyCode.H))
+        {
+            TogglePanel(helpPanel, "QuestionButton", CloseHelp);
+        }
+        else
+        {
+            return false;
+        }
+
+        return true;
+    }
+
+    private void TogglePanel(GameObject panel, string hudButtonName, System.Action close)
+    {
+        if (panel != null && panel.activeInHierarchy)
+        {
+            close();
+            return;
+        }
+
+        // Only while the HUD is on screen, so the keys obey the same rules as the mouse.
+        if (HokkienInteractionState.CurrentMode != HokkienInteractionMode.World
+            || hudButtons == null || !hudButtons.activeInHierarchy)
+        {
+            return;
+        }
+
+        // Press the button itself: tutorial steps are wired to its OnClick.
+        foreach (Button button in hudButtons.GetComponentsInChildren<Button>(true))
+        {
+            if (button.name == hudButtonName && button.isActiveAndEnabled && button.interactable)
+            {
+                button.onClick.Invoke();
+                return;
             }
         }
     }
@@ -147,11 +202,25 @@ public class MenuController : MonoBehaviour
             return;
         }
 
-        bool shouldShow = HokkienInteractionState.CurrentMode == HokkienInteractionMode.World;
+        bool shouldShow = HokkienInteractionState.CurrentMode == HokkienInteractionMode.World
+            && IsHudRevealedByTutorial();
+
         if (hudButtons.activeSelf != shouldShow)
         {
             hudButtons.SetActive(shouldShow);
         }
+    }
+
+    private bool IsHudRevealedByTutorial()
+    {
+        TutorialStepSequence sequence = TutorialStepSequence.Instance;
+        if (sequence == null || sequence.SequenceComplete)
+        {
+            return true;
+        }
+
+        string stepId = sequence.CurrentStepId;
+        return stepId != "MoveHorizontal" && stepId != "MoveVertical" && stepId != "PressE";
     }
 
     private void SyncWelcomeState()
@@ -162,6 +231,8 @@ public class MenuController : MonoBehaviour
         }
 
         bool isVisible = welcomePanel.activeInHierarchy;
+        TutorialStepSequence.Instance?.SetSuppressed(isVisible);
+
         if (isVisible && !welcomeStateOwned
             && HokkienInteractionState.TryEnter(HokkienInteractionMode.Welcome, this))
         {
@@ -448,22 +519,50 @@ public class MenuController : MonoBehaviour
 
     public void OnLessonTaskButtonPressed()
     {
+        if (!IsLessonTaskOpenAllowedByTutorial())
+        {
+            return;
+        }
+
         OpenLessonTask();
+    }
+
+    private bool IsLessonTaskOpenAllowedByTutorial()
+    {
+        TutorialStepSequence sequence = TutorialStepSequence.Instance;
+        return sequence == null || sequence.SequenceComplete || sequence.CurrentStepId != "Settings";
     }
 
     public void OnLessonQuizButtonPressed()
     {
+        // Starting the quiz closes the task list, which would skip the Scroll step.
+        if (TutorialStepSequence.Instance?.CurrentStepId == "Scroll")
+        {
+            return;
+        }
+
         if (quizLauncher == null)
         {
             Debug.LogWarning("[MenuController] Quiz launcher is not assigned.");
             return;
         }
 
-        CloseLessonTask();
+        // The Quiz step locks X/Escape, but starting the quiz may still leave the panel.
+        CloseLessonTaskInternal();
         quizLauncher.StartQuiz();
     }
 
     public void CloseLessonTask()
+    {
+        if (IsLessonTaskCloseLockedByTutorial())
+        {
+            return;
+        }
+
+        CloseLessonTaskInternal();
+    }
+
+    private void CloseLessonTaskInternal()
     {
         if (lessonTaskPanel != null)
         {
@@ -476,6 +575,13 @@ public class MenuController : MonoBehaviour
             HokkienInteractionState.Exit(this);
             SetPlayerMovementPaused(false);
         }
+    }
+
+    private bool IsLessonTaskCloseLockedByTutorial()
+    {
+        TutorialStepSequence sequence = TutorialStepSequence.Instance;
+        return sequence != null && !sequence.SequenceComplete
+            && (sequence.CurrentStepId == "Quiz" || sequence.CurrentStepId == "Scroll");
     }
 
     public bool OpenHelp()
