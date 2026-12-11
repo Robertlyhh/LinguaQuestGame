@@ -1,14 +1,13 @@
 using System;
 using UnityEngine;
-using UnityEngine.Tilemaps;
 
 public sealed class NightMarketScenery : MonoBehaviour
 {
     [Serializable]
     private struct SceneryProp
     {
-        public TilemapRenderer renderer;
-        [Tooltip("Height of the footprint centre above the bottom tile, in local units.")]
+        public Renderer renderer;
+        [Tooltip("Local Y of the footprint centre, used for sorting against the frog's feet.")]
         public float footHeight;
     }
 
@@ -27,7 +26,7 @@ public sealed class NightMarketScenery : MonoBehaviour
         float playerY = playerFeet.bounds.center.y;
         foreach (SceneryProp prop in props)
         {
-            TilemapRenderer surface = prop.renderer;
+            Renderer surface = prop.renderer;
             float propY = surface.transform.TransformPoint(0f, prop.footHeight, 0f).y;
             bool playerBehind = playerY > propY;
 

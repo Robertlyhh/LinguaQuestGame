@@ -238447,11 +238447,24 @@ PrefabInstance:
       propertyPath: playerFeet
       value:
       objectReference: {fileID: 1206774573}
+    - target: {fileID: 5091, guid: 8ffcc58acf88418d842811165d9bbf31, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 16.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5091, guid: 8ffcc58acf88418d842811165d9bbf31, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -3.35
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 8ffcc58acf88418d842811165d9bbf31, type: 3}
+--- !u!4 &773100523 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5201, guid: 8ffcc58acf88418d842811165d9bbf31, type: 3}
+  m_PrefabInstance: {fileID: 707257135281}
+  m_PrefabAsset: {fileID: 0}
 --- !u!114 &773000596
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -238467,6 +238480,8 @@ MonoBehaviour:
   playerFeet: {fileID: 1206774573}
   westRoad: {fileID: 1555613675}
   southRoad: {fileID: 1828202878}
+  northBoundary: {fileID: 592439249}
+  eastBarricades: {fileID: 773100523}
   noticePrefab: {fileID: 101, guid: 4233fa672243468587ae0c09fde087cc, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
