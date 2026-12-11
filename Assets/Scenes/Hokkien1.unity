@@ -207239,10 +207239,6 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1519482458}
     - target: {fileID: 4446009607458034815, guid: 9e9034920df1049f9894bcd8dde93e53, type: 3}
-      propertyPath: translationToggleButton
-      value: 
-      objectReference: {fileID: 2073625388}
-    - target: {fileID: 4446009607458034815, guid: 9e9034920df1049f9894bcd8dde93e53, type: 3}
       propertyPath: npcPortrait
       value: 
       objectReference: {fileID: -8460268626561922479, guid: 54d863926e22e4f20893b590f3a8cac1, type: 3}
@@ -207286,6 +207282,10 @@ PrefabInstance:
       propertyPath: itemNotificationPanel
       value: 
       objectReference: {fileID: 1480591433}
+    - target: {fileID: 4446009607458034815, guid: 9e9034920df1049f9894bcd8dde93e53, type: 3}
+      propertyPath: translationToggleButton
+      value: 
+      objectReference: {fileID: 2073625388}
     - target: {fileID: 7786210970342687838, guid: 9e9034920df1049f9894bcd8dde93e53, type: 3}
       propertyPath: m_LocalPosition.x
       value: -4.091
@@ -210104,6 +210104,8 @@ MonoBehaviour:
   - {fileID: 693901736}
   - {fileID: 1952318879}
   choiceAudioButtons: []
+  choiceAudioButtonScale: 2
+  choiceWidthFraction: 0.85
   explanationCardPanel: {fileID: 1485775788}
   explanationTitleText: {fileID: 1664130144}
   explanationBodyText: {fileID: 466692440}
@@ -210116,6 +210118,7 @@ MonoBehaviour:
   wrongSound: {fileID: 0}
   translationImporter: {fileID: 0}
   questionsSet: []
+  shuffleChoices: 1
 --- !u!1 &896532238
 GameObject:
   m_ObjectHideFlags: 0
@@ -210219,6 +210222,10 @@ PrefabInstance:
     - target: {fileID: 2605372154647797320, guid: 0d07d5e0e00614d44bf85bbb36e45f01, type: 3}
       propertyPath: m_Enabled
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7261959739419951183, guid: 0d07d5e0e00614d44bf85bbb36e45f01, type: 3}
+      propertyPath: vendorId
+      value: v_018
       objectReference: {fileID: 0}
     - target: {fileID: 9188989989129233086, guid: 0d07d5e0e00614d44bf85bbb36e45f01, type: 3}
       propertyPath: m_Pivot.x
@@ -222618,6 +222625,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1504227202956848561, guid: e4af2bd183c484ba28e91f2abcac34d5, type: 3}
+      propertyPath: vendorId
+      value: v_015
+      objectReference: {fileID: 0}
     - target: {fileID: 1745239377063944287, guid: e4af2bd183c484ba28e91f2abcac34d5, type: 3}
       propertyPath: m_Name
       value: SweetRiceCakeTask
@@ -222717,6 +222728,10 @@ PrefabInstance:
     - target: {fileID: 6977017856058867820, guid: e4af2bd183c484ba28e91f2abcac34d5, type: 3}
       propertyPath: m_Name
       value: RedBeanPancakeTask
+      objectReference: {fileID: 0}
+    - target: {fileID: 7785346731589307778, guid: e4af2bd183c484ba28e91f2abcac34d5, type: 3}
+      propertyPath: vendorId
+      value: v_003
       objectReference: {fileID: 0}
     - target: {fileID: 7889154096409770861, guid: e4af2bd183c484ba28e91f2abcac34d5, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
@@ -241417,6 +241432,8 @@ MonoBehaviour:
   inventoryDisplay: {fileID: 570768507}
   quizLauncher: {fileID: 36934368}
   playerMovement: {fileID: 0}
+  showDialoguePageAfterWelcomeClose: 0
+  welcomeDialoguePanel: {fileID: 0}
 --- !u!114 &5785187114382037622
 MonoBehaviour:
   m_ObjectHideFlags: 0

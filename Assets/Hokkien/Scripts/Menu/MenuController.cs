@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 public class MenuController : MonoBehaviour
 {
@@ -57,6 +58,11 @@ public class MenuController : MonoBehaviour
             return;
         }
 
+        if (HandlePanelHotkeys())
+        {
+            return;
+        }
+
         if (HokkienInteractionState.CurrentMode != HokkienInteractionMode.World
             && HokkienInteractionState.CurrentMode != HokkienInteractionMode.Menu)
         {
@@ -72,6 +78,55 @@ public class MenuController : MonoBehaviour
             else
             {
                 OpenMenu();
+            }
+        }
+    }
+
+    // L / B / H open a HUD panel the same way clicking its button does, and close it again.
+    private bool HandlePanelHotkeys()
+    {
+        if (Input.GetKeyDown(KeyCode.L))
+        {
+            TogglePanel(lessonTaskPanel, "LessonTaskButton", CloseLessonTask);
+        }
+        else if (Input.GetKeyDown(KeyCode.B))
+        {
+            TogglePanel(backpackPanel, "BackpackButton", CloseBackpack);
+        }
+        else if (Input.GetKeyDown(KeyCode.H))
+        {
+            TogglePanel(helpPanel, "QuestionButton", CloseHelp);
+        }
+        else
+        {
+            return false;
+        }
+
+        return true;
+    }
+
+    private void TogglePanel(GameObject panel, string hudButtonName, System.Action close)
+    {
+        if (panel != null && panel.activeInHierarchy)
+        {
+            close();
+            return;
+        }
+
+        // Only while the HUD is on screen, so the keys obey the same rules as the mouse.
+        if (HokkienInteractionState.CurrentMode != HokkienInteractionMode.World
+            || hudButtons == null || !hudButtons.activeInHierarchy)
+        {
+            return;
+        }
+
+        // Press the button itself: tutorial steps are wired to its OnClick.
+        foreach (Button button in hudButtons.GetComponentsInChildren<Button>(true))
+        {
+            if (button.name == hudButtonName && button.isActiveAndEnabled && button.interactable)
+            {
+                button.onClick.Invoke();
+                return;
             }
         }
     }

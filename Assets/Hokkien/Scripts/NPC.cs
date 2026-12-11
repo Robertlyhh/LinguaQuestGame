@@ -697,6 +697,7 @@ public class NPC : MonoBehaviour, IInteractable
             // over even before Continue/X is pressed: let the X button close
             // it right away instead of forcing one more click first.
             hasCompletedConversationOnce = true;
+            Hokkien.UI.TaskRowCompletion.MarkDone(vendorId);
             GiveWelcomeGift();
             continueAction = EndDialogue;
         }
@@ -899,7 +900,11 @@ public class NPC : MonoBehaviour, IInteractable
         if (launchVoucherAdventure)
             StartCoroutine(LaunchVoucherAdventure());
         else if (hasLessonComplete)
+        {
+            // This ending never shows a further node, so record the finished vendor here too.
+            Hokkien.UI.TaskRowCompletion.MarkDone(vendorId);
             StartCoroutine(FinishLessonDialogue());
+        }
         else
             AdvanceDialogue(option.next_node);
     }

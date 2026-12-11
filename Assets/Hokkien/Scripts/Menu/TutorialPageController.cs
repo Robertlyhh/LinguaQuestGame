@@ -45,6 +45,18 @@ public class TutorialPageController : MonoBehaviour
         RefreshCloseButtonVisibility();
     }
 
+    private void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.A) || Input.GetKeyDown(KeyCode.LeftArrow))
+        {
+            PreviousPage();
+        }
+        else if (Input.GetKeyDown(KeyCode.D) || Input.GetKeyDown(KeyCode.RightArrow))
+        {
+            NextPage();
+        }
+    }
+
     public void NextPage()
     {
         ShowPage(currentPage + 1);

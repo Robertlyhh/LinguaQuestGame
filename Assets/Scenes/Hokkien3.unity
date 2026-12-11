@@ -1537,6 +1537,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1504227202956848561, guid: e4af2bd183c484ba28e91f2abcac34d5, type: 3}
+      propertyPath: vendorId
+      value: v_002
+      objectReference: {fileID: 0}
     - target: {fileID: 1745239377063944287, guid: e4af2bd183c484ba28e91f2abcac34d5, type: 3}
       propertyPath: m_Name
       value: BahwanTask
@@ -1636,6 +1640,10 @@ PrefabInstance:
     - target: {fileID: 7108796365937765154, guid: e4af2bd183c484ba28e91f2abcac34d5, type: 3}
       propertyPath: m_SizeDelta.y
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7785346731589307778, guid: e4af2bd183c484ba28e91f2abcac34d5, type: 3}
+      propertyPath: vendorId
+      value: v_001
       objectReference: {fileID: 0}
     - target: {fileID: 7848844284357206252, guid: e4af2bd183c484ba28e91f2abcac34d5, type: 3}
       propertyPath: m_AnchorMax.y
@@ -3827,6 +3835,10 @@ PrefabInstance:
     - target: {fileID: 2605372154647797320, guid: 0d07d5e0e00614d44bf85bbb36e45f01, type: 3}
       propertyPath: m_Enabled
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7261959739419951183, guid: 0d07d5e0e00614d44bf85bbb36e45f01, type: 3}
+      propertyPath: vendorId
+      value: v_008
       objectReference: {fileID: 0}
     - target: {fileID: 9188989989129233086, guid: 0d07d5e0e00614d44bf85bbb36e45f01, type: 3}
       propertyPath: m_Pivot.x
@@ -206806,6 +206818,14 @@ PrefabInstance:
       propertyPath: m_HorizontalAlignment
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 7261959739419951183, guid: 0d07d5e0e00614d44bf85bbb36e45f01, type: 3}
+      propertyPath: vendorId
+      value: v_va_guide
+      objectReference: {fileID: 0}
+    - target: {fileID: 7261959739419951183, guid: 0d07d5e0e00614d44bf85bbb36e45f01, type: 3}
+      propertyPath: checkIcon
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 8191354396459762319, guid: 0d07d5e0e00614d44bf85bbb36e45f01, type: 3}
       propertyPath: m_SizeDelta.x
       value: 1488.162
@@ -208566,16 +208586,24 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7786210970342687838, guid: 9e9034920df1049f9894bcd8dde93e53, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.2328
+      objectReference: {fileID: 0}
+    - target: {fileID: 7786210970342687838, guid: 9e9034920df1049f9894bcd8dde93e53, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.2845
+      objectReference: {fileID: 0}
+    - target: {fileID: 7786210970342687838, guid: 9e9034920df1049f9894bcd8dde93e53, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -13.66
+      value: -13.68
       objectReference: {fileID: 0}
     - target: {fileID: 7786210970342687838, guid: 9e9034920df1049f9894bcd8dde93e53, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 2.65
+      value: 2.18
       objectReference: {fileID: 0}
     - target: {fileID: 7786210970342687838, guid: 9e9034920df1049f9894bcd8dde93e53, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0
+      value: -1
       objectReference: {fileID: 0}
     - target: {fileID: 7786210970342687838, guid: 9e9034920df1049f9894bcd8dde93e53, type: 3}
       propertyPath: m_LocalRotation.w
@@ -222576,6 +222604,10 @@ PrefabInstance:
       propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7261959739419951183, guid: 0d07d5e0e00614d44bf85bbb36e45f01, type: 3}
+      propertyPath: vendorId
+      value: v_016
+      objectReference: {fileID: 0}
     - target: {fileID: 9188989989129233086, guid: 0d07d5e0e00614d44bf85bbb36e45f01, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -223169,6 +223201,10 @@ PrefabInstance:
     - target: {fileID: 2605372154647797320, guid: 0d07d5e0e00614d44bf85bbb36e45f01, type: 3}
       propertyPath: m_Enabled
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7261959739419951183, guid: 0d07d5e0e00614d44bf85bbb36e45f01, type: 3}
+      propertyPath: vendorId
+      value: v_006
       objectReference: {fileID: 0}
     - target: {fileID: 9188989989129233086, guid: 0d07d5e0e00614d44bf85bbb36e45f01, type: 3}
       propertyPath: m_Pivot.x
